@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en" data-size="m">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jupiter 2011</title>
+  <meta name="description" content="An incremental game about the 2011 Jupiter Incident, played from the side of the Kies.">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:title" content="Jupiter 2011">
+  <meta property="og:description" content="An incremental game about the 2011 Jupiter Incident, played from the side of the Kies. They're in the vents.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://roboryman.github.io/Jupiter2011/img/evidence/wreck.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23060608'/%3E%3Cpath d='M2 16 Q16 3 30 16 Q16 29 2 16Z' fill='%23cfc8b6' stroke='%23ece7da'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%231a0a09' stroke='%23ff3b2f'/%3E%3Cpath d='M16 11.5a2.3 2.3 0 0 1 1.3 4.2l.9 4.8h-4.4l.9-4.8a2.3 2.3 0 0 1 1.3-4.2z' fill='%23ff3b2f'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!--
+    JUPITER 2011 — page structure.
+    Three columns: harvest (left), the hive / lattice / records / settings
+    tabs (middle), and the recovered log (right). News ticker along the bottom.
+    Everything inside is filled in by js/ui.js.
+  -->
+  <a class="skip-link" href="#gens">Skip to broods</a>
+
+  <div id="app" class="app">
+    <!-- ================================================== TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="title" id="game-title" data-text="JUPITER 2011">JUPITER 2011</h1>
+        <span class="subtitle" id="game-subtitle">they're in the vents</span>
+      </div>
+      <div class="file-label" id="file-label" aria-live="polite">
+        <span class="file-num" id="file-num">FILE 01</span>
+        <span class="file-name" id="file-name">THE NEXUS</span>
+      </div>
+      <div class="osd" aria-hidden="true">
+        <span class="rec"><span class="rec-dot"></span>REC</span>
+        <span id="osd-date">VELAAN</span>
+        <span class="osd-counter" id="osd-counter">0:00:00</span>
+      </div>
+    </header>
+
+    <main class="columns">
+      <!-- ================================================ LEFT: HARVEST -->
+      <section class="col col-left" aria-label="Harvest">
+        <div class="souls-block">
+          <div class="label">SOULS</div>
+          <div class="souls-big" id="souls">0</div>
+          <div class="souls-rate"><span id="sps">0</span> <span class="dim">per second</span></div>
+          <div class="sps-split dim" id="sps-split" hidden></div>
+        </div>
+
+        <button type="button" id="eye" class="eye" aria-label="Harvest a soul" aria-describedby="per-click-line">
+          <span class="eye-art" id="eye-art"></span>
+          <span class="hands-ring" id="hands-ring" aria-hidden="true"></span>
+        </button>
+        <div class="per-click" id="per-click-line">
+          harvest <strong id="per-click">1</strong> <span class="dim">· press SPACE</span>
+        </div>
+
+        <!-- Hands: auto-harvesters (FILE 01+) -->
+        <div class="hands-block" id="hands-block" hidden>
+          <div class="hands-head"><span class="label" id="hands-title">HANDS</span> <strong id="hands-count">0 / 12</strong> <span class="dim" id="hands-rate"></span></div>
+          <button type="button" class="buyable hand-buy" id="hand-buy"><span class="hand-buy-label" id="hand-buy-label">GROW A HAND</span><span class="hand-buy-side"><span class="price" id="hand-price"></span><span class="need" id="hand-need"></span></span></button>
+        </div>
+
+        <div class="meters">
+          <div class="meter meter-hunger" id="hunger-meter">
+            <div class="meter-head"><span class="label">HUNGER</span><span class="meter-val" id="hunger-val">&times;1.00</span></div>
+            <div class="meter-bar" role="progressbar" aria-label="Hunger" aria-valuemin="0" aria-valuemax="100" id="hunger-bar"><span class="meter-fill" id="hunger-fill"></span></div>
+            <div class="meter-help">harvest fast to build it (Hands help) &middot; it drains on its own</div>
+          </div>
+          <div class="meter meter-still" id="still-meter" hidden>
+            <div class="meter-head"><span class="label">STILLNESS</span><span class="meter-val" id="still-val">+0%</span></div>
+            <div class="meter-bar" role="progressbar" aria-label="Stillness" aria-valuemin="0" aria-valuemax="100" id="still-bar"><span class="meter-fill" id="still-fill"></span></div>
+            <div class="meter-help">leave the eye alone to build it &middot; boosts broods</div>
+          </div>
+        </div>
+
+        <div class="secondary">
+          <div class="res-row" id="echo-row" hidden>
+            <span class="res-icon" id="echo-icon"></span>
+            <span class="label">ECHOES</span>
+            <span class="res-val" id="echoes">0</span>
+            <span class="dim" id="eps">+0/s</span>
+          </div>
+          <div class="res-row" id="world-row" hidden>
+            <span class="res-icon" id="world-icon"></span>
+            <span class="label">WORLDS</span>
+            <span class="res-val" id="worlds">0</span>
+            <span class="dim" id="world-bonus"></span>
+          </div>
+          <div class="res-row" id="key-row" hidden>
+            <span class="res-icon" id="key-icon"></span>
+            <span class="label">KEYS</span>
+            <span class="res-val" id="keys-left">0</span>
+            <span class="dim" id="keys-bonus"></span>
+          </div>
+        </div>
+
+        <div class="buffs" id="buffs"></div>
+      </section>
+
+      <!-- ================================================ MIDDLE: TABS -->
+      <section class="col col-mid">
+        <nav class="tabs" role="tablist" aria-label="Game sections">
+          <button type="button" role="tab" class="tab" id="tab-hive" aria-controls="panel-hive" aria-selected="true">HIVE</button>
+          <button type="button" role="tab" class="tab" id="tab-map" aria-controls="panel-map" aria-selected="false" hidden>MAP</button>
+          <button type="button" role="tab" class="tab" id="tab-lattice" aria-controls="panel-lattice" aria-selected="false" hidden>LATTICE<span class="tab-dot" id="lattice-dot" hidden> &bull;</span></button>
+          <button type="button" role="tab" class="tab" id="tab-keys" aria-controls="panel-keys" aria-selected="false" hidden>KEYS<span class="tab-dot" id="keys-dot" hidden> &bull;</span></button>
+          <button type="button" role="tab" class="tab" id="tab-records" aria-controls="panel-records" aria-selected="false">RECORDS</button>
+          <button type="button" role="tab" class="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false">SETTINGS</button>
+        </nav>
+
+        <!-- HIVE: projects, upgrades, broods -->
+        <div class="panel" id="panel-hive" role="tabpanel" aria-labelledby="tab-hive">
+          <!-- what's coming next, and what it takes -->
+          <div class="next-hint" id="hint" hidden>
+            <span class="hint-label" id="hint-label">NEXT</span>
+            <span class="hint-text" id="hint-text"></span>
+            <span class="hint-bar" aria-hidden="true"><span class="hint-fill" id="hint-fill"></span></span>
+          </div>
+          <!-- a message waiting for an answer (never times out) -->
+          <section class="block tx-block" id="tx-block" hidden aria-labelledby="tx-title">
+            <h2 class="block-title" id="tx-title">INCOMING TRANSMISSION</h2>
+            <div class="tx-card">
+              <div class="tx-from" id="tx-from"></div>
+              <p class="tx-text" id="tx-text"></p>
+              <div class="tx-choices" id="tx-choices"></div>
+            </div>
+          </section>
+          <!-- FILE 06: THE LAST SHIP (the fight with Case) -->
+          <section class="block boss-block" id="boss-block" hidden aria-labelledby="boss-title">
+            <h2 class="block-title" id="boss-title">THE LAST SHIP <span class="dim" id="boss-phase"></span></h2>
+            <div class="boss">
+              <div class="boss-art" id="boss-art" aria-hidden="true"></div>
+              <div class="boss-main">
+                <div class="boss-name" id="boss-name"></div>
+                <p class="boss-desc" id="boss-desc"></p>
+                <div class="boss-bar-head"><span class="label" id="boss-resolve-label">CASE'S RESOLVE</span><span class="meter-val" id="boss-resolve-val"></span></div>
+                <div class="boss-bar" role="progressbar" aria-label="Case's resolve" aria-valuemin="0" aria-valuemax="100" id="boss-bar"><span class="boss-fill" id="boss-fill"></span></div>
+                <div class="boss-pressure" id="boss-pressure"></div>
+                <div class="boss-forms" id="boss-forms"></div>
+              </div>
+            </div>
+          </section>
+          <!-- FILE 06: the ending -->
+          <section class="block ending-block" id="ending-block" hidden aria-labelledby="ending-title">
+            <h2 class="block-title" id="ending-title">THE LAST VOICE</h2>
+            <p class="ending-text" id="ending-text"></p>
+            <div class="ending-choices" id="ending-choices"></div>
+          </section>
+          <!-- FILE 02: Odyssey 9 on its way -->
+          <section class="block voyage-block" id="voyage-block" hidden>
+            <h2 class="block-title">ODYSSEY 9</h2>
+            <div class="voyage">
+              <div class="voyage-line"><span class="voyage-date" id="voyage-date"></span> <button type="button" class="btn btn-small" id="voyage-map">VIEW MAP</button></div>
+              <div class="voyage-bar" role="progressbar" aria-label="Odyssey 9 journey" aria-valuemin="0" aria-valuemax="100" id="voyage-bar"><span class="voyage-fill" id="voyage-fill"></span></div>
+              <p class="voyage-text" id="voyage-text"></p>
+              <div class="voyage-sleep" id="voyage-sleep-row" hidden>
+                <button type="button" class="btn" id="voyage-sleep">SLEEP UNTIL THEY ARRIVE <kbd>Z</kbd></button>
+                <p class="setting-help" id="voyage-sleep-help"></p>
+              </div>
+            </div>
+          </section>
+          <!-- FILE 03: the Odyssey 9 crew -->
+          <section class="block" id="crew-block" hidden>
+            <h2 class="block-title" id="crew-title">CREW</h2>
+            <ul class="crew" id="crew"></ul>
+          </section>
+          <section class="block" id="projects-block" hidden>
+            <h2 class="block-title">PROJECTS</h2>
+            <div class="projects" id="projects"></div>
+          </section>
+          <!-- FILE 04+: take worlds and give them jobs -->
+          <section class="block" id="conquest-block" hidden>
+            <h2 class="block-title" id="conquest-title">SUBJUGATION</h2>
+            <p class="hint" id="conquest-intro"></p>
+            <div id="conquest-next"></div>
+            <div class="jobs" id="jobs" role="group" aria-label="World jobs"></div>
+            <div class="worlds-taken" id="worlds-taken"></div>
+          </section>
+          <!-- FILE 05: wear the faces of species you have taken -->
+          <section class="block" id="forms-block" hidden>
+            <h2 class="block-title" id="forms-title">FORMS <span class="dim" id="forms-slots"></span></h2>
+            <p class="hint" id="forms-intro"></p>
+            <div class="forms" id="forms" role="group" aria-label="Forms"></div>
+          </section>
+          <!-- FILE 04+: the recording -->
+          <section class="block" id="bb-block" hidden>
+            <h2 class="block-title">THE BLACK BOX</h2>
+            <p class="hint" id="bb-blurb"></p>
+            <button type="button" class="btn" id="bb-open">&#9654; PLAY THE BLACK BOX</button>
+          </section>
+          <section class="block" id="upgrades-block" hidden>
+            <h2 class="block-title">UPGRADES</h2>
+            <div class="upgrades" id="upgrades"></div>
+          </section>
+          <section class="block" id="broods-block">
+            <div class="block-head">
+              <h2 class="block-title">BROODS</h2>
+              <div class="seg" role="group" aria-label="Buy amount" id="buy-amount">
+                <button type="button" data-amt="1">&times;1</button>
+                <button type="button" data-amt="10">&times;10</button>
+                <button type="button" data-amt="25">&times;25</button>
+                <button type="button" data-amt="max">MAX</button>
+              </div>
+            </div>
+            <div class="gens" id="gens" tabindex="-1"></div>
+            <p class="hint" id="gens-hint">Harvest a few souls. Something will answer.</p>
+          </section>
+        </div>
+
+        <!-- MAP: Odyssey 9, the worlds you have taken, then the stars -->
+        <div class="panel" id="panel-map" role="tabpanel" aria-labelledby="tab-map" hidden>
+          <h2 class="block-title" id="map-title">MAP</h2>
+          <p class="map-choir" id="map-choir" hidden></p>
+          <div class="map-wrap"><svg class="map" id="map" viewBox="0 0 1000 640" role="img" aria-labelledby="map-title map-caption"></svg></div>
+          <p class="hint" id="map-caption"></p>
+        </div>
+
+        <!-- LATTICE: research tree, a map of nodes you can drag around -->
+        <div class="panel" id="panel-lattice" role="tabpanel" aria-labelledby="tab-lattice" hidden>
+          <p class="panel-intro" id="lattice-intro"></p>
+          <div class="lattice-bar">
+            <div class="lattice-echoes"><span class="label">ECHOES</span> <strong id="lattice-echoes">0</strong> <span class="dim" id="lattice-eps"></span></div>
+            <div class="btn-row lattice-btns">
+              <button type="button" class="btn btn-small" id="lattice-centre">RECENTRE</button>
+              <button type="button" class="btn btn-small" id="lattice-max" aria-pressed="false">MAXIMISE</button>
+            </div>
+          </div>
+          <div class="lattice-view" id="lattice-view">
+            <div class="lattice-world" id="lattice"></div>
+          </div>
+        </div>
+
+        <!-- KEYS: prestige. Fall again, Memories, recordings of earlier cycles -->
+        <div class="panel" id="panel-keys" role="tabpanel" aria-labelledby="tab-keys" hidden>
+          <section class="block">
+            <h2 class="block-title">KEYS <span class="dim" id="keys-cycle"></span></h2>
+            <p class="hint" id="keys-intro"></p>
+            <div class="keys-row"><span class="keys-icon" id="keys-icon"></span><span class="keys-big" id="keys-have">0</span><span class="dim" id="keys-have-label">unspent</span></div>
+            <p class="keys-total" id="keys-total"></p>
+          </section>
+          <section class="block">
+            <h2 class="block-title" id="fall-title">FALL AGAIN</h2>
+            <p class="hint" id="fall-text"></p>
+            <p class="fall-preview" id="fall-preview"></p>
+            <div class="btn-row"><button type="button" class="btn btn-danger" id="btn-fall">FALL AGAIN&hellip;</button></div>
+            <div class="confirm" id="fall-confirm" hidden>
+              <p id="fall-confirm-text"></p>
+              <div class="btn-row">
+                <button type="button" class="btn btn-danger" id="btn-fall-yes">YES, FALL</button>
+                <button type="button" class="btn" id="btn-fall-no">NOT YET</button>
+              </div>
+            </div>
+          </section>
+          <section class="block">
+            <h2 class="block-title">MEMORIES <span class="dim" id="mem-count"></span></h2>
+            <p class="hint" id="mem-intro"></p>
+            <div class="memories" id="memories"></div>
+          </section>
+          <section class="block">
+            <h2 class="block-title" id="reports-title">REPORTS</h2>
+            <p class="hint" id="reports-intro"></p>
+            <div class="recordings" id="reports"></div>
+          </section>
+          <section class="block">
+            <h2 class="block-title">RECORDINGS</h2>
+            <p class="hint" id="rec-intro"></p>
+            <div class="recordings" id="recordings"></div>
+          </section>
+        </div>
+
+        <!-- RECORDS: achievements + stats -->
+        <div class="panel" id="panel-records" role="tabpanel" aria-labelledby="tab-records" hidden>
+          <section class="block">
+            <h2 class="block-title">ACHIEVEMENTS <span class="dim" id="ach-count"></span></h2>
+            <div class="achievements" id="achievements"></div>
+          </section>
+          <section class="block">
+            <h2 class="block-title">STATISTICS</h2>
+            <dl class="stats" id="stats"></dl>
+          </section>
+          <section class="block">
+            <h2 class="block-title" id="evidence-title">EVIDENCE <span class="dim" id="evidence-count"></span></h2>
+            <p class="hint" id="evidence-intro"></p>
+            <div class="evidence" id="evidence"></div>
+          </section>
+          <section class="block">
+            <h2 class="block-title" id="archive-title">ARCHIVE <span class="dim" id="archive-count"></span></h2>
+            <p class="hint" id="archive-intro"></p>
+            <div class="archive" id="archive"></div>
+          </section>
+        </div>
+
+        <!-- SETTINGS -->
+        <div class="panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+          <section class="block">
+            <h2 class="block-title">DISPLAY</h2>
+            <div class="setting">
+              <div class="setting-label" id="lbl-numfmt">Number format <span class="dim" id="numfmt-preview"></span></div>
+              <div class="seg" role="group" aria-labelledby="lbl-numfmt" id="set-numfmt">
+                <button type="button" data-val="auto">AUTO</button>
+                <button type="button" data-val="suffix">SUFFIXES</button>
+                <button type="button" data-val="scientific">SCIENTIFIC</button>
+                <button type="button" data-val="engineering">ENGINEERING</button>
+              </div>
+            </div>
+            <div class="setting">
+              <div class="setting-label" id="lbl-size">Text size</div>
+              <div class="seg" role="group" aria-labelledby="lbl-size" id="set-size">
+                <button type="button" data-val="s">SMALL</button>
+                <button type="button" data-val="m">MEDIUM</button>
+                <button type="button" data-val="l">LARGE</button>
+              </div>
+            </div>
+            <div class="setting">
+              <button type="button" class="toggle" id="set-anim" aria-pressed="true">Animations</button>
+              <p class="setting-help">Particles, floating numbers, flashes, shaking and the scrolling ticker. <span id="rm-note"></span></p>
+            </div>
+            <div class="setting">
+              <button type="button" class="toggle" id="set-crt" aria-pressed="true">Screen effects</button>
+              <p class="setting-help">Scanlines, grain and vignette.</p>
+            </div>
+            <div class="setting">
+              <div class="setting-label" id="lbl-cards">Story cards</div>
+              <div class="seg" role="group" aria-labelledby="lbl-cards" id="set-cards">
+                <button type="button" data-val="all">ALWAYS</button>
+                <button type="button" data-val="new">NEW ONLY</button>
+                <button type="button" data-val="never">NEVER</button>
+              </div>
+              <p class="setting-help">The full-screen story cards. NEW ONLY shows each one once, ever (plus FILE titles and endings). NEVER puts their words in the log instead.</p>
+            </div>
+            <div class="setting">
+              <div class="setting-label" id="lbl-log">Log order</div>
+              <div class="seg" role="group" aria-labelledby="lbl-log" id="set-log">
+                <button type="button" data-val="new">NEWEST FIRST</button>
+                <button type="button" data-val="old">OLDEST FIRST</button>
+              </div>
+              <p class="setting-help">NEWEST FIRST puts the latest entry at the top of the log, where you can see it without scrolling.</p>
+            </div>
+            <div class="setting">
+              <button type="button" class="toggle" id="set-typing" aria-pressed="true">Typewriter log</button>
+              <p class="setting-help">Log entries type themselves out.</p>
+            </div>
+          </section>
+
+          <section class="block">
+            <h2 class="block-title">SOUND</h2>
+            <div class="setting">
+              <button type="button" class="toggle" id="set-sound" aria-pressed="true">Sound effects</button>
+            </div>
+            <div class="setting">
+              <label class="setting-label" for="set-volume">Sound volume <span class="dim" id="volume-val"></span></label>
+              <input type="range" id="set-volume" min="0" max="100" step="5">
+            </div>
+            <div class="setting">
+              <button type="button" class="toggle" id="set-music" aria-pressed="true">Music</button>
+              <p class="setting-help">Generated ambient music that changes with each FILE.</p>
+            </div>
+            <div class="setting">
+              <label class="setting-label" for="set-music-volume">Music volume <span class="dim" id="music-volume-val"></span></label>
+              <input type="range" id="set-music-volume" min="0" max="100" step="5">
+            </div>
+          </section>
+
+          <section class="block">
+            <h2 class="block-title">SAVE</h2>
+            <p class="setting-help">The game saves itself every 30 seconds and whenever you leave the tab. <span id="last-saved"></span></p>
+            <div class="btn-row">
+              <button type="button" class="btn" id="btn-save">SAVE NOW</button>
+              <button type="button" class="btn" id="btn-export">EXPORT SAVE</button>
+            </div>
+            <div id="export-area" hidden>
+              <label class="setting-label" for="export-code">Your save code &mdash; copy it somewhere safe:</label>
+              <textarea id="export-code" class="code" rows="4" readonly></textarea>
+              <div class="btn-row"><button type="button" class="btn" id="btn-copy">COPY</button> <span class="dim" id="copy-msg" aria-live="polite"></span></div>
+            </div>
+            <label class="setting-label" for="import-code">Import a save code:</label>
+            <textarea id="import-code" class="code" rows="3" placeholder="J2011:..."></textarea>
+            <div class="btn-row">
+              <button type="button" class="btn" id="btn-import">LOAD THIS SAVE</button>
+            </div>
+            <div class="confirm" id="import-confirm" hidden>
+              <p>This replaces your current game with the imported one.</p>
+              <div class="btn-row">
+                <button type="button" class="btn btn-danger" id="btn-import-yes">YES, LOAD IT</button>
+                <button type="button" class="btn" id="btn-import-no">CANCEL</button>
+              </div>
+            </div>
+            <p class="msg" id="import-msg" aria-live="polite"></p>
+          </section>
+
+          <section class="block">
+            <h2 class="block-title">HARD RESET</h2>
+            <p class="setting-help">Erase everything and start again from FILE 01. Export first if you might want it back.</p>
+            <div class="btn-row"><button type="button" class="btn btn-danger" id="btn-reset">ERASE EVERYTHING&hellip;</button></div>
+            <div class="confirm" id="reset-confirm" hidden>
+              <p><strong>Are you sure?</strong> This cannot be undone.</p>
+              <div class="btn-row">
+                <button type="button" class="btn btn-danger" id="btn-reset-yes">YES, ERASE IT ALL</button>
+                <button type="button" class="btn" id="btn-reset-no">CANCEL</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="block">
+            <h2 class="block-title">KEYBOARD</h2>
+            <dl class="keys">
+              <dt>SPACE</dt><dd>harvest (hold does nothing &mdash; tap it)</dd>
+              <dt>1 &ndash; 9, 0</dt><dd>buy that brood (in list order)</dd>
+              <dt>SHIFT + number</dt><dd>buy as many of that brood as you can afford</dd>
+              <dt>B</dt><dd>cycle buy amount: &times;1 / &times;10 / &times;25 / MAX</dd>
+              <dt>G</dt><dd>catch a Pale Soul</dd>
+              <dt>W</dt><dd>subjugate the next world (FILE 04 onward)</dd>
+              <dt>H M L K R S</dt><dd>switch tab: Hive, Map, Lattice, Keys, Records, Settings</dd>
+              <dt>ENTER</dt><dd>press the focused button</dd>
+              <dt>A</dt><dd>grow a Hand (once Hands are unlocked)</dd>
+              <dt>Z</dt><dd>sleep until Odyssey 9 arrives (FILE 02, once you can)</dd>
+              <dt>ESC</dt><dd>close a caption card, the black box, a photo, a report or the maximised Lattice; wake up early</dd>
+            </dl>
+          </section>
+
+          <section class="block about">
+            <h2 class="block-title">ABOUT</h2>
+            <p>JUPITER 2011 <span id="version"></span> &mdash; a fan-made parody of the &ldquo;2011 Jupiter Incident&rdquo; internet story. None of it happened. The crew are fictional characters.</p>
+            <p id="creator-line" hidden>Made by <a id="creator-link" target="_blank" rel="noopener"></a></p>
+            <p class="dim">Fonts: Silkscreen and IBM Plex Mono (SIL Open Font License). Art and sound are generated in code, and so are three of the recovered photos. The other five are fan-made lore images from the Creepypasta Fanon Wiki (CC BY-SA), edited; credits are on each photo and in img/evidence/CREDITS.md. Code, text and code-drawn art: MIT License.</p>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================================================ RIGHT: LOG -->
+      <section class="col col-right" aria-labelledby="log-title">
+        <h2 class="block-title" id="log-title">RECOVERED LOG</h2>
+        <div class="log" id="log" aria-hidden="true"></div>
+      </section>
+    </main>
+
+    <!-- ================================================== NEWS TICKER -->
+    <footer class="ticker" id="ticker" hidden>
+      <span class="ticker-label">FEED</span>
+      <div class="ticker-track" aria-live="off"><span class="ticker-text" id="ticker-text"></span></div>
+    </footer>
+  </div>
+
+  <!-- Overlays -->
+  <div id="pale-layer" class="pale-layer"></div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <div id="flash" aria-hidden="true"></div>
+  <div id="toasts" class="toasts" aria-hidden="true"></div>
+
+  <div id="card" class="card" role="dialog" aria-modal="true" aria-labelledby="card-title" hidden>
+    <div class="card-inner">
+      <div id="card-photo-slot"></div>
+      <h2 class="card-title" id="card-title"></h2>
+      <div class="card-lines" id="card-lines"></div>
+      <button type="button" class="btn card-continue" id="card-continue">CONTINUE &#9656;</button>
+    </div>
+  </div>
+
+  <div id="bb" class="bb" role="dialog" aria-modal="true" aria-labelledby="bb-title" hidden>
+    <div class="bb-inner">
+      <h2 class="bb-title" id="bb-title"></h2>
+      <div class="bb-tracks" role="group" aria-label="Recordings" id="bb-tracks"></div>
+      <canvas class="bb-wave" id="bb-wave" width="720" height="70" aria-hidden="true"></canvas>
+      <div class="bb-time" id="bb-time">0:00</div>
+      <ol class="bb-lines" id="bb-lines" aria-live="polite"></ol>
+      <div class="btn-row bb-controls">
+        <button type="button" class="btn" id="bb-play">&#9654; PLAY</button>
+        <button type="button" class="btn" id="bb-skip">SHOW ALL</button>
+        <button type="button" class="btn" id="bb-close">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- a recovered image, full size -->
+  <!-- Odyssey 9's voyage, slept through (FILE 02) -->
+  <div id="sleep" class="sleep-view" role="dialog" aria-modal="true" aria-label="The Kies sleep while Odyssey 9 travels to Europa" hidden>
+    <svg id="sleep-map" class="map sleep-map" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+    <div class="sleep-hud">
+      <div class="sleep-date" id="sleep-date"></div>
+      <div class="sleep-day" id="sleep-day"></div>
+    </div>
+    <p class="sleep-dream" id="sleep-dream" aria-live="polite"></p>
+    <button type="button" class="sleep-skip" id="sleep-skip">WAKE <kbd>ESC</kbd></button>
+  </div>
+
+  <div id="photo" class="bb photo-view" role="dialog" aria-modal="true" aria-labelledby="photo-title" hidden>
+    <div class="bb-inner">
+      <h2 class="bb-title" id="photo-title"></h2>
+      <img class="photo-big" id="photo-img" alt="">
+      <p class="photo-caption" id="photo-caption"></p>
+      <p class="photo-credit dim" id="photo-credit"></p>
+      <div class="btn-row"><button type="button" class="btn" id="photo-close">CLOSE</button></div>
+    </div>
+  </div>
+
+  <!-- the report at the end of a version -->
+  <div id="report" class="bb report-view" role="dialog" aria-modal="true" aria-labelledby="report-title" hidden>
+    <div class="bb-inner">
+      <h2 class="bb-title" id="report-title"></h2>
+      <p class="report-ending" id="report-ending"></p>
+      <table class="report-table" id="report-table"></table>
+      <dl class="stats report-stats" id="report-stats"></dl>
+      <div class="btn-row">
+        <button type="button" class="btn" id="report-mine">&#9654; PLAY YOUR RECORDING</button>
+        <button type="button" class="btn" id="report-close">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="crt" aria-hidden="true"><div class="crt-grain"></div></div>
+
+  <!-- Screen-reader announcements -->
+  <div id="sr-live" class="sr-only" aria-live="polite"></div>
+
+  <!-- Debug panel (open the page with ?debug at the end of the address) -->
+  <div id="debug" class="debug" hidden></div>
+
+  <!-- Scripts: plain files, loaded in order. No build step. -->
+  <script src="js/config.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/format.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/debug.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
