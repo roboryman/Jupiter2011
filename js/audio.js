@@ -13,7 +13,7 @@
  *
  *  J.audio.play('harvest')  — names: harvest, crit, buy, upgrade, project,
  *  research, achievement, paleSpawn, paleCatch, file, card, deny, tx, blip,
- *  conquest, phase, gun, fold
+ *  conquest, phase, gun, fold, chant (the KIES chant), tapeStart
  *  J.audio.music.setFile(n) — the music follows the current FILE
  *  (7 = the fight with Case, 8 = the quiet after the ending).
  *
@@ -122,6 +122,29 @@ window.J = window.J || {};
     src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
   }
 
+  // A sung vowel: a buzzy source shaped by two formant filters (f1, f2).
+  function vowel(f0, start, dur, gain, f1, f2) {
+    const t = ctx.currentTime + start;
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(f0 * 1.08, t);
+    o.frequency.exponentialRampToValueAtTime(f0, t + 0.07);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.025);
+    g.gain.setValueAtTime(gain, t + dur * 0.55);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    [[f1, 5, 1], [f2, 9, 0.7]].forEach(([f, q, lvl]) => {
+      const b = ctx.createBiquadFilter();
+      b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q;
+      const bg = ctx.createGain();
+      bg.gain.value = lvl;
+      o.connect(b); b.connect(bg); bg.connect(g);
+    });
+    g.connect(sfxGain);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+
   const rnd = (a, b) => a + Math.random() * (b - a);
 
   /* ------------------------------------------------------------------ SOUNDS */
@@ -186,6 +209,22 @@ window.J = window.J || {};
     // Soft tape hiss under a caption card.
     card() {
       noise(0, 1.2, 0.09, 'highpass', 3000);
+    },
+    // "KIES! KIES! KIES!": a crowd of thin, slightly wrong voices, three times.
+    // Each word: a click (k), a sung "ee", and a buzz (z).
+    chant() {
+      for (let n = 0; n < 3; n++) {
+        const t0 = n * 0.4;
+        noise(t0, 0.035, 0.15, 'highpass', 3000);
+        for (let v = 0; v < 7; v++) vowel(rnd(170, 300), t0 + 0.03 + rnd(0, 0.045), 0.26, 0.2, rnd(270, 330), rnd(2150, 2500));
+        noise(t0 + 0.25, 0.13, 0.07, 'bandpass', 5200);
+      }
+    },
+    // The tape starts: a mechanical clunk, then hiss.
+    tapeStart() {
+      tone('square', 70, 0, 0.06, 0.2, { lowpass: 600 });
+      noise(0.02, 0.05, 0.25, 'bandpass', 1200);
+      noise(0.08, 2.4, 0.07, 'highpass', 2500);
     },
     deny() {
       tone('square', 90, 0, 0.09, 0.09, { lowpass: 400 });

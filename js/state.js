@@ -16,7 +16,7 @@
 
 window.J = window.J || {};
 
-J.SAVE_VERSION = 6;
+J.SAVE_VERSION = 7;
 
 J.newState = function () {
   return {

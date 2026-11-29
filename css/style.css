@@ -110,15 +110,20 @@ button { font: inherit; color: inherit; }
 }
 .col:last-child { border-right: 0; }
 
-/* Narrow windows: stack the columns and let the page scroll. */
-@media (max-width: 1000px) {
-  body { overflow: auto; }
-  .topbar { flex-wrap: wrap; gap: 8px 20px; }
-  .file-label { margin-left: 0; }
-  .app { height: auto; min-height: 100vh; }
-  .columns { grid-template-columns: 1fr; }
-  .col { overflow: visible; border-right: 0; border-bottom: 1px solid var(--line); }
-  .col-right .log { max-height: 70vh; overflow-y: auto; }
+/* Phone-only pieces: hidden on bigger screens (see PHONES at the end). */
+.m-status, .m-nav, .m-eye { display: none; }
+
+/* Tablets (portrait): eye and log on the left, the tabs on the right. */
+@media (min-width: 701px) and (max-width: 1000px) and (min-height: 600px) {
+  .topbar { flex-wrap: wrap; gap: 6px 18px; }
+  .subtitle { display: none; }
+  .columns {
+    grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+  .col-left { grid-column: 1; grid-row: 1; border-bottom: 1px solid var(--line); }
+  .col-right { grid-column: 1; grid-row: 2; border-right: 1px solid var(--line); }
+  .col-mid { grid-column: 2; grid-row: 1 / 3; border-right: 0; }
 }
 
 /* ---------------------------------------------------------------- TOP BAR */
@@ -897,7 +902,31 @@ input[type="range"] { width: 240px; max-width: 100%; accent-color: var(--kies); 
 .card-lines p { margin: 0 0 14px; font-size: 1.15rem; }
 .card-lines p.sys { font-weight: 700; letter-spacing: 0.04em; }
 .card-lines p.big { font-family: var(--font-head); font-size: 1.4rem; color: var(--kies); }
-.card-continue { margin-top: 24px; }
+.card-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+.anim .card-share { opacity: 0; animation: card-line 0.6s ease-out forwards; }
+.report-support { font-size: 0.82rem; margin: 4px 0 0; }
+.about a, .report-support a { color: var(--text); }
+.card-skip {
+  display: block; margin: 14px auto 0; background: none; border: 0; cursor: pointer;
+  color: var(--faint); font-family: var(--font-head); font-size: 0.7rem; letter-spacing: 0.12em; text-decoration: underline;
+}
+.card-skip:hover, .card-skip:focus-visible { color: var(--text); }
+/* The cold open: cockpit-recorder rows, left-aligned like a transcript */
+.card-tape .card-title { color: var(--kies); font-size: clamp(1.4rem, 3.4vw, 2.2rem); }
+.card-tape .card-lines p.cvr-row {
+  display: grid; grid-template-columns: 3.4em 6.2em 1fr; gap: 10px;
+  text-align: left; font-size: 1.02rem; margin: 0 0 10px;
+}
+.cvr-ts { color: var(--faint); font-family: var(--font-head); font-size: 0.78rem; padding-top: 3px; }
+.cvr-who { color: var(--kies); font-family: var(--font-head); font-size: 0.8rem; padding-top: 3px; letter-spacing: 0.04em; }
+.cvr-text { font-weight: 700; letter-spacing: 0.02em; }
+.card-tape .card-lines p:not(.cvr-row):not(.big) { color: var(--dim); }
+.card-tape .card-lines p.big { margin: 18px 0; }
+@media (max-width: 560px) {
+  .card { padding: 24px 18px; }
+  .card-tape .card-lines p.cvr-row { grid-template-columns: 3em 1fr; gap: 2px 8px; font-size: 0.95rem; }
+  .card-tape .cvr-text { grid-column: 2; }
+}
 .anim .card-lines p { opacity: 0; animation: card-line 1s ease-out forwards; }
 .anim .card-continue { opacity: 0; animation: card-line 0.6s ease-out forwards; }
 @keyframes card-line { from { opacity: 0; filter: blur(3px); } to { opacity: 1; filter: none; } }
@@ -1024,3 +1053,148 @@ body.lattice-maxed #lattice-intro { display: none; }
 .report-table .best { color: var(--amber); }
 .crew-row.missing .crew-status { color: var(--amber); }
 .log-head.lh-card { color: var(--pale); }
+
+/* ============================================================================
+ *  PHONES (and short landscape screens)
+ *  One screen at a time: EYE, HIVE or LOG, picked from the bar at the
+ *  bottom (js/ui.js sets html[data-screen]). The souls stay in the top bar.
+ *  Keep this query in step with `phoneQuery` in js/ui.js.
+ * ========================================================================== */
+@media (max-width: 700px), (max-width: 1000px) and (max-height: 599px) {
+  :root { --gutter: 12px; }
+  .app { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+
+  /* Top bar: two short rows. Title on the EYE screen, souls everywhere else. */
+  .topbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "brand brand gear" "file osd osd";
+    gap: 2px 10px;
+    padding: 6px var(--gutter);
+    padding-top: max(6px, env(safe-area-inset-top));
+    align-items: center;
+  }
+  .brand, .m-status { grid-area: brand; min-width: 0; }
+  .title { font-size: 1.05rem; }
+  .subtitle { display: none; }
+  .file-label { grid-area: file; margin: 0; font-size: 0.72rem; overflow: hidden; text-overflow: ellipsis; }
+  .osd { grid-area: osd; justify-content: flex-end; font-size: 0.66rem; gap: 6px; min-width: 0; overflow: hidden; }
+  .osd .rec { font-size: 0; gap: 0; flex: none; }   /* just the red dot */
+  .osd-counter { display: none; }
+  #osd-date { overflow: hidden; text-overflow: ellipsis; min-width: 0; color: var(--dim); }
+  .m-status { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.95rem; }
+  .m-souls { font-weight: 700; }
+  html[data-screen="eye"] .m-status { display: none; }
+  html:not([data-screen="eye"]) .brand { display: none; }
+  .gear { grid-area: gear; }
+
+  /* One column at a time, each scrolling on its own. */
+  .columns { grid-template-columns: minmax(0, 1fr); position: relative; }
+  .col { display: none; border: 0; padding: var(--gutter); }
+  html[data-screen="eye"] .col-left { display: flex; }
+  html[data-screen="hive"] .col-mid { display: block; padding-top: 0; }
+  html[data-screen="log"] .col-right { display: flex; }
+  .col-mid, .col-right { padding-bottom: 88px !important; }   /* room for the floating eye */
+
+  /* EYE screen */
+  .col-left { gap: 12px; }
+  .eye { width: min(250px, 64vw, 48dvh); }
+
+  /* The tab row scrolls sideways instead of wrapping. */
+  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter)) 12px; padding: 10px var(--gutter) 8px; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: none; font-size: 0.78rem; padding: 8px 11px; }
+
+  /* Brood rows: name and description get the full width; price goes underneath. */
+  .gen {
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    grid-template-areas: "icon main owned" "icon price need";
+    gap: 4px 10px;
+    align-items: start;
+    padding: 9px 10px;
+  }
+  .gen-key { display: none; }
+  .gen-icon { grid-area: icon; width: 38px; height: 38px; padding: 7px; }
+  .gen-main { grid-area: main; }
+  .gen-side { display: contents; }
+  .gen-owned { grid-area: owned; font-size: 1.35rem; text-align: right; }
+  .gen-price { grid-area: price; justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
+  .gen .need { grid-area: need; align-self: center; text-align: right; }
+  .gen-desc { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .gen.older .gen-desc { display: none !important; }
+  .gen.older .gen-icon { width: 30px; height: 30px; padding: 5px; }
+  .gen-name { font-size: 0.95rem; }
+
+  .upgrades, .achievements, .memories, .forms { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .tx-choices, .ending-choices { grid-template-columns: 1fr; }
+  .crew-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; }
+  .crew-role { grid-column: 1 / -1; grid-row: 2; font-size: 0.8rem; }
+  .job { grid-template-columns: 70px 34px minmax(0, 1fr) auto; gap: 8px; }
+  .job-desc { display: none; }
+  .bb { padding: 14px; }
+  .bb-line { grid-template-columns: 44px minmax(0, 1fr); gap: 2px 8px; }
+  .bb-who, .bb-text { grid-column: 2; }
+  .lattice-view { height: 58vh; }
+
+  /* LOG screen */
+  .col-right .log { font-size: 0.88rem; }
+
+  /* Ticker: one thin line above the screen bar. */
+  .ticker { height: 28px; font-size: 0.8rem; }
+  .ticker-label { padding: 0 8px; font-size: 0.62rem; }
+
+  /* The screen bar */
+  .m-nav {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--line); background: var(--bg);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .m-nav button {
+    height: 50px; background: none; border: 0; cursor: pointer; position: relative;
+    font-family: var(--font-head); font-size: 0.78rem; letter-spacing: 0.12em; color: var(--faint);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .m-nav button[aria-pressed="true"] { color: var(--text); box-shadow: inset 0 2px 0 var(--kies); background: var(--bg-1); }
+  .m-dot { position: absolute; top: 12px; margin-left: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--kies); box-shadow: 0 0 6px var(--kies); }
+
+  /* The floating eye (HIVE and LOG screens) */
+  .m-eye {
+    position: absolute; right: 14px; bottom: 14px; z-index: 5;
+    width: 62px; height: 62px; padding: 6px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 59, 47, 0.25), var(--bg) 70%);
+    border: 1px solid var(--line-2); cursor: pointer;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.8);
+  }
+  .m-eye svg { width: 100%; height: 100%; display: block; }
+  html:not([data-screen="eye"]) .m-eye { display: block; }
+  .m-eye.pulse svg { animation: eye-pulse 0.16s ease-out; }
+
+  /* Toasts: one short line under the top bar, only the newest. */
+  .toasts { top: calc(62px + env(safe-area-inset-top)); bottom: auto; left: var(--gutter); right: var(--gutter); transform: none; }
+  .toast {
+    max-width: none; width: 100%; font-size: 0.74rem; padding: 4px 10px; text-align: left;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .toast strong { display: inline; margin-right: 8px; font-size: 0.66rem; }
+  .toast:not(:last-child) { display: none; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } }
+  @keyframes toast-out { to { opacity: 0; transform: translateY(-8px); } }
+
+  .card { padding: 24px 18px; }
+  .card-lines p { font-size: 1.02rem; }
+  .debug { bottom: 90px; }
+}
+
+/* Touch screens: no keyboard hints. */
+@media (hover: none) and (pointer: coarse) {
+  .kbd-hint, .gen-key, .pale-label, .btn kbd, .sleep-skip kbd { display: none !important; }
+}
+
+/* The settings gear (top bar, every screen size) */
+.gear {
+  width: 30px; height: 30px; padding: 5px; flex: none;
+  background: none; border: 1px solid transparent; color: var(--faint); cursor: pointer;
+}
+.gear svg { width: 100%; height: 100%; display: block; }
+.gear:hover, .gear:focus-visible { color: var(--text); border-color: var(--line-2); }

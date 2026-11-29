@@ -523,6 +523,30 @@ function file6() {
   check('v0.5 save: the 2012 rescue filled in', up.projects.includes('p_rescue') && up.v === J.SAVE_VERSION);
 }
 
+/* ------------------------------------------------------- v0.8: the cold open, a shorter FILE 01 */
+{
+  G.newGame();
+  const s = J.state;
+  check('a fresh game opens on the tape, then FILE 01', s.cardsShown.tape === true && s.cardsShown.file01 === true && s.storyFlags.intro === true);
+  check('every tape line has a speaker or is prose', J.TEXT.cards.tape.length > 5);
+  for (let i = 0; i < C.reveal.hunger; i++) G.click();
+  G.tick(1);
+  check('the Hunger line arrives after a few harvests', s.storyFlags.hunger_open === true);
+  s.meta.cycle = 2; s.cardsShown = {}; s.storyFlags = {};
+  G.beginStory();
+  check('a later version skips the tape', !s.cardsShown.tape && s.cardsShown.file01v === true);
+  const v7 = JSON.parse(JSON.stringify(J.newState()));
+  v7.v = 6;
+  v7.projects = ['p_tale', 'p_feed', 'p_ethics', 'p_choir'];
+  v7.log = [{ k: 'proj:p_ethics', t: 1 }, { k: 'm_5k', t: 2 }, { k: 'proj:p_feed', t: 3 }];
+  v7.archive = v7.log.map((e) => ({ k: e.k, t: e.t, f: 1 }));
+  const up = J.save.normalize(v7);
+  check('v0.7 save: the ethics board is gone', !up.projects.includes('p_ethics') && up.projects.length === 3 && up.v === J.SAVE_VERSION);
+  check('v0.7 save: its log lines are gone too', up.log.length === 1 && up.archive.length === 1);
+  check('v0.7 save: no Hunger line for a returning player', up.storyFlags.hunger_open === true);
+  check('every project, milestone and ticker line is still reachable', !C.projects.some((p) => p.id === 'p_ethics') && !JSON.stringify(T.ticker).includes('p_ethics'));
+}
+
 /* ------------------------------------------------------- words that are gone for good */
 {
   const all = JSON.stringify(J.TEXT) + JSON.stringify(C);

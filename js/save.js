@@ -96,6 +96,18 @@ window.J = window.J || {};
       delete s.voyageStart;
       return s;
     },
+    // v0.7 saves -> v0.8
+    6: (s) => {
+      // FILE 01 lost the ethics board and two Velaan milestones (their bonus moved to Infiltrate the Feed).
+      const gone = new Set(['proj:p_ethics', 'm_100', 'm_5k']);
+      s.projects = (s.projects || []).filter((id) => id !== 'p_ethics');
+      s.log = (s.log || []).filter((e) => !gone.has(e.k));
+      s.archive = (s.archive || []).filter((e) => !gone.has(e.k));
+      // The hunger line is for brand-new players; an old save has already learned it.
+      s.storyFlags = s.storyFlags || {};
+      s.storyFlags.hunger_open = true;
+      return s;
+    },
   };
 
   // Which FILE an old log entry belongs to (for the Archive of migrated saves).

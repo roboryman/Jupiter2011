@@ -1212,6 +1212,8 @@ window.J = window.J || {};
     }
     // Title card for each FILE reached (covers saves from older versions too)
     for (let f = 2; f <= m.file; f++) G.card('file0' + f);
+    // A brand-new player learns about Hunger once they have harvested a little.
+    if (st.clicks >= C.reveal.hunger && m.file === 1 && s.meta.cycle === 1) G.story('hunger_open');
     // Story milestones by souls harvested
     for (const ms of T.milestones) {
       if (st.soulsTotal >= ms.soulsTotal && !s.storyFlags[ms.k] && G.met(ms.req)) G.story(ms.k);
@@ -1407,7 +1409,7 @@ window.J = window.J || {};
   G.beginStory = function () {
     if (J.state.meta.cycle > 1 && J.mods.file >= 2) { G.story('skip_note'); return; }   // started at the ice
     if (J.state.meta.cycle > 1) { G.story('intro_again'); G.card('file01v'); }
-    else { G.story('intro'); G.card('file01'); }
+    else { G.card('tape'); G.story('intro'); G.card('file01'); }
   };
 
   G.newGame = function () {

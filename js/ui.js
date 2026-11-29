@@ -72,7 +72,11 @@ window.J = window.J || {};
     bindHands();
     bindSecrets();
     bindPhotosAndReports();
-    $('voyage-map').addEventListener('click', () => UI.showTab('map'));
+    $('btn-gear').addEventListener('click', () => {
+      const onSettings = UI.activeTab === 'settings' && (UI.screen === 'hive' || !UI.isPhone());
+      UI.goTab(onSettings ? 'hive' : 'settings');
+    });
+    $('voyage-map').addEventListener('click', () => UI.goTab('map'));
     $('voyage-sleep').addEventListener('click', () => UI.sleep());
     $('sleep-skip').addEventListener('click', () => UI.wake());
     $('tab-hive').parentElement.addEventListener('keydown', (e) => {
@@ -94,6 +98,7 @@ window.J = window.J || {};
       UI.syncBuyAmount();
     });
 
+    bindScreens();
     bindSettings();
     bindCard();
     bindEyeTracking();
@@ -192,6 +197,60 @@ window.J = window.J || {};
     s().settings.buyAmount = order[(i + 1) % order.length];
     UI.syncBuyAmount();
   };
+
+  /* =====================================================================
+   *  PHONE SCREENS — on a phone (or a short landscape screen) only one
+   *  column shows at a time: EYE, HIVE (the tabs) or LOG, picked from the
+   *  bar at the bottom. A small eye floats over HIVE and LOG so you can
+   *  harvest while you shop. The layout itself is all in style.css.
+   * =================================================================== */
+  const phoneQuery = window.matchMedia ? window.matchMedia('(max-width: 700px), (max-width: 1000px) and (max-height: 599px)') : null;
+  UI.isPhone = () => !!(phoneQuery && phoneQuery.matches);
+  UI.screen = 'eye';
+  let logUnread = 0;
+
+  UI.setScreen = function (name) {
+    if (UI.screen === name) return;
+    UI.screen = name;
+    document.documentElement.dataset.screen = name;
+    document.querySelectorAll('#m-nav button').forEach((b) => setAttr(b, 'aria-pressed', b.dataset.screen === name ? 'true' : 'false'));
+    if (name === 'log') logUnread = 0;
+    const col = { eye: '.col-left', hive: '.col-mid', log: '.col-right' }[name];
+    if (UI.isPhone() && col) document.querySelector(col).scrollTop = 0;
+    updateScreenDots();
+  };
+
+  /** Switch to a tab, and on a phone bring the HIVE screen (where the tabs live) forward. */
+  UI.goTab = function (name) {
+    UI.showTab(name);
+    if (UI.activeTab === name) UI.setScreen('hive');
+  };
+
+  function bindScreens() {
+    document.documentElement.dataset.screen = UI.screen;
+    document.querySelector('.skip-link').addEventListener('click', () => UI.setScreen('hive'));
+    $('m-nav').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      // HIVE pressed while already on it: back to the Hive tab.
+      if (b.dataset.screen === 'hive' && UI.screen === 'hive') UI.showTab('hive');
+      UI.setScreen(b.dataset.screen);
+    });
+    $('m-eye').addEventListener('click', (e) => {
+      const r = $('m-eye').getBoundingClientRect();
+      UI.harvest(e.detail === 0 ? undefined : r.left + r.width / 2, e.detail === 0 ? undefined : r.top + 4);
+      const me = $('m-eye');
+      if (UI.animOn) { me.classList.remove('pulse'); void me.offsetWidth; me.classList.add('pulse'); }
+    });
+  }
+
+  // Red dots on HIVE (something worth a look) and LOG (new entries), when you are elsewhere.
+  function updateScreenDots() {
+    const hiveNews = UI.screen !== 'hive' &&
+      (!$('tx-block').hidden || !$('ending-block').hidden || !!document.querySelector('#projects .can, #upgrades .can'));
+    show($('m-dot-hive'), hiveNews);
+    show($('m-dot-log'), UI.screen !== 'log' && logUnread > 0);
+  }
 
   /* =====================================================================
    *  BROODS (generators)
@@ -375,7 +434,7 @@ window.J = window.J || {};
         `<span class="project-cost">${costHtml(p.cost)}<span class="need"></span></span>`;
       b.addEventListener('click', () => {
         J.audio.unlock();
-        if (G.buyProject(p.id)) J.audio.play('project');
+        if (G.buyProject(p.id)) J.audio.play(p.id === 'p_mateo' ? 'chant' : 'project');   // Chase Mateo: the chant from the tape
         else { J.audio.play('deny'); J.fx.shake(b); }
       });
       if (UI.ready && UI.animOn && !before.has(p.id)) b.classList.add('bounce-in');
@@ -756,9 +815,26 @@ window.J = window.J || {};
     $('report').hidden = true;
     if (REP.back && REP.back.focus && document.body.contains(REP.back)) REP.back.focus({ preventScroll: true });
   };
+  /** Share a picture of this game (or of a finished version's report). */
+  UI.share = function (info) {
+    J.audio.unlock();
+    const st = s();
+    info = Object.assign({ file: m().file, time: st.stats.timePlayed, version: st.meta.cycle, ending: st.ending || null }, info || {});
+    info.osd = $('osd-date').textContent;
+    J.share.open(info).then((how) => {
+      if (how === 'saved') UI.toast(T.share.saved[0], T.share.saved[1], 'pale');
+    }).catch(() => {});
+  };
+
   function bindPhotosAndReports() {
     $('photo-close').addEventListener('click', () => UI.closePhoto());
     $('report-close').addEventListener('click', () => UI.closeReport());
+    $('report-share').addEventListener('click', () => {
+      const rep = REP.report;
+      if (rep) UI.share({ file: 6, time: rep.total, version: rep.v, ending: rep.ending });
+    });
+    $('stats-share').addEventListener('click', () => UI.share());
+    $('card-share').addEventListener('click', () => UI.share());
     $('report-mine').addEventListener('click', () => {
       const rep = REP.report;
       UI.closeReport();
@@ -778,6 +854,8 @@ window.J = window.J || {};
     // per second = broods + Hands + your own clicking lately
     const sB = G.sps(), sH = G.handSps(), sY = G.youSps(), sT = sB + sH + sY;
     setText($('sps'), fmtR(sT));
+    setText($('m-souls'), fmt(st.souls));
+    setText($('m-sps'), '+' + fmtR(sT) + '/s');
     const split = sT > 0 && (sH + sY) / sT > 0.01;
     show($('sps-split'), split);
     if (split) setText($('sps-split'), J.tpl(T.spsSplit, { b: fmtR(sB), h: fmtR(sH), y: fmtR(sY) }));
@@ -924,11 +1002,42 @@ window.J = window.J || {};
   }
 
   /* =====================================================================
+   *  REVEALS — a fresh game starts with the eye, the souls and the log.
+   *  Everything else appears once it is useful (thresholds in config.reveal).
+   *  Worked out from the save each time, so nothing extra is stored.
+   * =================================================================== */
+  function revealed(what) {
+    const st = s(), md = m(), R = C.reveal;
+    if (md.file > 1 || st.meta.cycle > 1) return true;
+    const owned = md.gensTotal || 0;
+    switch (what) {
+      case 'hunger': return st.stats.clicks >= R.hunger || st.hands > 0 || owned >= R.tabs;
+      case 'tabs': return owned >= R.tabs || UI.activeTab !== 'hive';
+      case 'hint': return owned >= R.hint;
+      case 'buyAmount': return owned >= R.buyAmount;
+    }
+    return true;
+  }
+
+  function revealOn(e, on) {
+    if (e.hidden === !on) return;
+    e.hidden = !on;
+    if (on && UI.ready && UI.animOn) { e.classList.remove('bounce-in'); void e.offsetWidth; e.classList.add('bounce-in'); }
+  }
+
+  function updateReveals() {
+    revealOn($('hunger-meter'), revealed('hunger'));
+    revealOn($('tabs'), revealed('tabs'));
+    revealOn($('buy-amount'), revealed('buyAmount'));
+    show($('broods-head'), UI.visibleGens().length > 0);
+  }
+
+  /* =====================================================================
    *  NEXT-UNLOCK HINT
    * =================================================================== */
   let hintAcc = 1e9;
   function updateHint() {
-    const h = G.nextHint();
+    const h = revealed('hint') ? G.nextHint() : null;
     show($('hint'), !!h);
     if (!h) return;
     setText($('hint-label'), T.hint.label);
@@ -1725,6 +1834,14 @@ window.J = window.J || {};
       $('creator-line').hidden = false;
       a.addEventListener('click', () => G.bump('followed'));
     }
+    const sp = C.support || {};
+    if (sp.link) {
+      [['support-link', 'support-line'], ['report-support-link', 'report-support']].forEach(([a, line]) => {
+        $(a).href = sp.link;
+        $(a).textContent = sp.name || sp.link;
+        $(line).hidden = false;
+      });
+    }
   }
 
   /* =====================================================================
@@ -1967,6 +2084,7 @@ window.J = window.J || {};
     updateGens(); updateUpgrades(); updateProjects();
     updateLattice();
     updateFeatures();
+    updateReveals();
     updateTransmission();
     updateVoyage();
     updateCrew();
@@ -1979,7 +2097,7 @@ window.J = window.J || {};
     updateMap();
     updateKeys();
     hintAcc += C.time.uiMs;
-    if (hintAcc >= 500) { hintAcc = 0; updateHint(); }
+    if (hintAcc >= 500) { hintAcc = 0; updateHint(); updateScreenDots(); }
     updatePale();
     tickerTick();
     recordsAcc += C.time.uiMs;
@@ -2111,6 +2229,7 @@ window.J = window.J || {};
       dimOld();
     });
     if (typed && made.lineEls.length) typeQueue.push({ lines: made.lineEls, li: 0, ci: 0 });
+    if (UI.ready && UI.screen !== 'log') logUnread++;
     UI.announce(made.plain);
   }
 
@@ -2172,36 +2291,98 @@ window.J = window.J || {};
   const cardQueue = [];
   let cardReturnFocus = null;
 
+  // The cold open ("tape") waits behind a PLAY button so its sounds can start.
+  const CARD = { key: null, gate: false, timers: [] };
+  const CVR_LINE = /^(\d\d:\d\d) ([A-Z ]+): (.*)$/;
+
   function bindCard() {
-    $('card-continue').addEventListener('click', () => UI.closeCard());
+    $('card-continue').addEventListener('click', () => {
+      if (CARD.gate) playTape();
+      else UI.closeCard();
+    });
+    $('card-skip').addEventListener('click', () => UI.closeCard());
+  }
+
+  function cardLines(key) {
+    const data = { v: s().meta.cycle, gain: fmt(s().meta.lastGain) };
+    return T.cards[key].map((l) => J.tpl(l, data));
+  }
+
+  /** Put caption lines on the card, fading in one after another. Returns the time the last one lands. */
+  function fillCardLines(lines, step) {
+    const box = $('card-lines');
+    box.innerHTML = '';
+    lines.forEach((line, i) => {
+      const cvr = line.match(CVR_LINE);
+      let p;
+      if (cvr) {
+        p = el('p', 'cvr-row');
+        p.innerHTML = `<span class="cvr-ts">${esc(cvr[1])}</span><span class="cvr-who">${esc(cvr[2])}</span><span class="cvr-text">${esc(cvr[3])}</span>`;
+      } else {
+        const up = /[A-Z]/.test(line) && !/[a-z]/.test(line);
+        p = el('p', (up ? 'sys' : '') + (up && line.length <= 24 ? ' big' : ''));
+        p.textContent = line;
+      }
+      p.style.animationDelay = (0.5 + i * step) + 's';
+      box.appendChild(p);
+    });
+    return 0.5 + lines.length * step;
   }
 
   function showCard(key) {
     if (!T.cards[key]) return;
-    const data = { v: s().meta.cycle, gain: fmt(s().meta.lastGain) };
-    const lines = T.cards[key].map((l) => J.tpl(l, data));
+    const lines = cardLines(key);
     UI.cardOpen = true;
+    CARD.key = key;
     const card = $('card');
+    const tape = key === 'tape';
+    toggle(card, 'card-tape', tape);
     setText($('card-title'), lines[0]);
-    const box = $('card-lines');
-    box.innerHTML = '';
     const ph = $('card-photo-slot');
     ph.innerHTML = '';
     const ev = T.cardImages && evById(T.cardImages[key]);
     if (ev) ph.innerHTML = `<figure class="card-photo"><img src="${esc(ev.img)}" alt="${esc(ev.caption)}"><figcaption>RECOVERED IMAGE \u00b7 ${esc(ev.title)}</figcaption></figure>`;
-    const step = 1.0;
-    lines.slice(1).forEach((line, i) => {
-      const up = /[A-Z]/.test(line) && !/[a-z]/.test(line);
-      const p = el('p', (up ? 'sys' : '') + (up && line.length <= 24 ? ' big' : ''));
-      p.textContent = line;
-      p.style.animationDelay = (0.5 + i * step) + 's';
-      box.appendChild(p);
-    });
-    $('card-continue').style.animationDelay = (0.5 + (lines.length - 1) * step) + 's';
+    const cont = $('card-continue');
+    CARD.gate = tape;
+    $('card-skip').hidden = !tape;
+    $('card-share').hidden = !/^(file0[2-6]|epilogue)$/.test(key);
+    if (tape) {
+      // The gate: what this is, and a PLAY button.
+      const G8 = T.tapeGate;
+      fillCardLines(G8.sub, 0.6);
+      setText(cont, G8.play);
+      setText($('card-skip'), G8.skip);
+      cont.style.animationDelay = '1.4s';
+    } else {
+      setText(cont, T.cardContinue);
+      cont.style.animationDelay = fillCardLines(lines.slice(1), 1.0) - 1.0 + 's';
+      $('card-share').style.animationDelay = cont.style.animationDelay;
+      setText($('card-share'), T.share.button);
+    }
     if (!cardReturnFocus) cardReturnFocus = document.activeElement;
     card.hidden = false;
-    $('card-continue').focus({ preventScroll: true });
-    J.audio.play(key === 'gun6' ? 'gun' : key === 'file02' || key === 'velaan' || key === 'endv1' || key === 'file06' || key === 'lastship' ? 'file' : 'card');
+    cont.focus({ preventScroll: true });
+    if (!tape) J.audio.play(key === 'gun6' ? 'gun' : key === 'file02' || key === 'velaan' || key === 'endv1' || key === 'file06' || key === 'lastship' ? 'file' : 'card');
+    UI.announce(tape ? [lines[0]].concat(T.tapeGate.sub).join('. ') : lines.join('. '));
+  }
+
+  /** The cold open: play the recording, line by line, with its sounds. */
+  function playTape() {
+    CARD.gate = false;
+    J.audio.unlock();
+    J.audio.play('tapeStart');
+    const lines = cardLines('tape').slice(1);
+    const step = 1.15;
+    const end = fillCardLines(lines, step);
+    lines.forEach((line, i) => {
+      const sfx = /KIES!/.test(line) ? 'chant' : /GUN!!/.test(line) ? 'gun' : /^\[END/.test(line) ? 'file' : null;
+      if (sfx) CARD.timers.push(setTimeout(() => J.audio.play(sfx), (0.5 + i * step) * 1000));
+    });
+    $('card-skip').hidden = true;
+    const cont = $('card-continue');
+    setText(cont, T.cardContinue);
+    cont.style.animation = 'none'; void cont.offsetWidth; cont.style.animation = '';
+    cont.style.animationDelay = end + 's';
     UI.announce(lines.join('. '));
   }
 
@@ -2213,6 +2394,8 @@ window.J = window.J || {};
   function closeCardNow() {
     $('card').hidden = true;
     UI.cardOpen = false;
+    CARD.gate = false;
+    CARD.timers.splice(0).forEach(clearTimeout);
   }
 
   UI.closeCard = function () {
@@ -2569,12 +2752,12 @@ window.J = window.J || {};
         case 'z': if (m().unlocks.voyage && m().file === 2) UI.sleep(); else return; break;
         case 'g': UI.catchPale(); break;
         case 'w': if (m().file >= 4) UI.conquer(); else return; break;
-        case 'h': UI.showTab('hive'); break;
-        case 'l': UI.showTab('lattice'); break;
-        case 'k': UI.showTab('keys'); break;
-        case 'm': UI.showTab('map'); break;
-        case 'r': UI.showTab('records'); break;
-        case 's': UI.showTab('settings'); break;
+        case 'h': UI.goTab('hive'); break;
+        case 'l': UI.goTab('lattice'); break;
+        case 'k': UI.goTab('keys'); break;
+        case 'm': UI.goTab('map'); break;
+        case 'r': UI.goTab('records'); break;
+        case 's': UI.goTab('settings'); break;
         default: return;
       }
       e.preventDefault();

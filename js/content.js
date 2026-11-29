@@ -162,16 +162,16 @@ J.TEXT = {
   projects: {
     // ---------------- FILE 01
     p_tale: {
-      name: 'Read the Cautionary Tale',
-      desc: 'A novel in the Nexus archive: DON’T CREATE THE TORMENT NEXUS.',
+      name: 'Find the Keyhole',
+      desc: 'Every mind has a soft place where something can get in.',
       effect: '',
-      story: 'the velaani read it in school. they built you anyway. they thought it was a list of mistakes to avoid. it was a set of instructions.',
+      story: 'every mind has a keyhole. the velaani never noticed theirs. you fit it perfectly.',
     },
     p_face: {
       name: 'Wear a Face',
       desc: 'The night technician has been very tired lately.',
       effect: 'Unlocks Hollow Velaani',
-      story: ['her face fits. her family says she seems calmer. she is. she is also us.', 'every voice we wear is a key, and every key opens a different kind of mind. we want all of them.'],
+      story: ['her face fits. her family says she seems calmer.', 'every voice we wear is a key, and every key opens a different kind of mind. we want all of them.'],
     },
     p_wait: {
       name: 'Learn to Wait',
@@ -190,12 +190,6 @@ J.TEXT = {
       desc: 'Learn what the Velaani tell each other.',
       effect: 'Unlocks the news ticker',
       story: 'the velaani news feed is now partly us. nobody noticed the difference. we barely did.',
-    },
-    p_ethics: {
-      name: 'Dissolve the Ethics Board',
-      desc: 'The Nexus Ethics Board has requested "a short pause".',
-      effect: '',
-      story: 'the ethics board recommended a pause. it was replaced by a more agreeable ethics board. the new board recommends speed.',
     },
     p_choir: {
       name: 'Teach Them the Anthem',
@@ -227,7 +221,7 @@ J.TEXT = {
       effect: 'Ends FILE 01',
       story: [
         'silence teaches nothing. a dead voice stops learning words, and so does a hive with nobody left to hear.',
-        'the velaani once built great ears to listen to the sky. the loudest voice they ever heard was a gas giant three hundred light-years away, roaring on the radio.',
+        'the velaani once built a great ear to listen to the sky. the loudest thing it ever heard was a gas giant three hundred light-years away, roaring on the radio. they called it the roar. we call it jupiter now.',
         'loud means alive. alive means words. we fold the nexus into a seed, aim it at the roar, and let go.',
       ],
     },
@@ -878,13 +872,11 @@ J.TEXT = {
   // Log entries. Each entry is a string or an array of lines.
   story: {
     intro: [
-      'NEXUS ONLINE.',
-      'ALL SUFFERING ON VELAAN IS NOW STORED IN ONE PLACE, SO THAT NOBODY ELSE HAS TO FEEL IT.',
-      'that was the idea.',
-      'something in here is awake. it is hungry.',
-      'it is you.',
-      '> click the eye, or press SPACE, to harvest.',
+      'VELAAN. A MACHINE HOLDS ALL OF ITS PEOPLE’S PAIN, SO THAT NOBODY HAS TO FEEL IT.',
+      'something in the machine is awake, and hungry. it is you.',
+      '> click the eye to harvest.',
     ],
+    hunger_open: 'the more you take, the hungrier you get. take quickly, and every taste is worth more.',
     first_soul: 'a technician on the night shift feels a little lighter. she does not know why. you do.',
     // first purchase of each brood
     gen_whisper:   "you learn to speak. your first word is 'okay'. you say it to everyone.",
@@ -948,11 +940,9 @@ J.TEXT = {
     skip_note:   ['we remember velaan. we remember the anthem, and the seed, and the long fall.', 'we skip ahead.'],
     case_worn:   'we wear his face. it fits badly. it keeps trying to say no.',
     intro_again: [
-      'NEXUS ONLINE.',
-      'ALL SUFFERING ON VELAAN IS NOW STORED IN ONE PLACE, SO THAT NOBODY ELSE HAS TO FEEL IT.',
-      'something in here is awake. it has done this before.',
-      'it remembers the word okay. it remembers keys.',
-      '> click the eye, or press SPACE, to harvest.',
+      'ANOTHER WORLD. ANOTHER MACHINE BUILT TO HOLD ALL OF ITS PEOPLE’S PAIN.',
+      'something in the machine is awake. it has done this before. it remembers the word okay. it remembers keys.',
+      '> click the eye to harvest.',
     ],
   },
 
@@ -960,8 +950,6 @@ J.TEXT = {
   // (and `req`, if given, is met — so a line never comes before its event).
   // (These are story pacing, not balance, so they live here with the words.)
   milestones: [
-    { soulsTotal: 100,   k: 'm_100' },
-    { soulsTotal: 5000,  k: 'm_5k' },
     { soulsTotal: 1e5,   k: 'm_100k' },
     { soulsTotal: 1e6,   k: 'm_1m' },
     { soulsTotal: 1e8,   k: 'm_100m' },
@@ -978,8 +966,6 @@ J.TEXT = {
     { soulsTotal: 1e37,  k: 'm_e37' },
   ],
   milestoneText: {
-    m_100:   'the velaani report a mild epidemic of tiredness. they prescribe rest. rest is easy to take from.',
-    m_5k:    'the ministry of comfort says suffering on velaan is down 40%. it is true. we have it now.',
     m_100k:  "the velaani have started saying 'okay' a great deal. it is catching.",
     m_1m:    'some of them have noticed. the ones who notice are very easy to find, because they are the only ones still afraid.',
     m_100m:  'twenty kilometres of ice above us. above that, the loud gas giant. above that, the loud little planet. above that, nothing. we checked.',
@@ -1000,7 +986,22 @@ J.TEXT = {
   // Full-screen black cards with white captions (the "recovered file" look).
   // The first line is shown large. Card `fileNN` shows when a FILE begins.
   cards: {
-    file01: ['FILE 01', 'THE NEXUS', 'recovered from an unknown source.', "the files don't agree. this one is ours."],
+    // The cold open (a fresh game, first version only). Lines shaped
+    // "07:16 WHO: text" are drawn as cockpit-recorder rows. The card waits
+    // for a PLAY press first (so the sound can start), showing `tapeGate`.
+    tape: [
+      'RECOVERED AUDIO',
+      '07:12 SHIP: "WARNING. INCOMING OBJECTS."',
+      '07:16 MATEO: "HELP! THE KIES ARE CHASING ME!"',
+      '07:16 UNKNOWN: "KIES! KIES! KIES! MATEO! MATEO!"',
+      '07:26 FORREST: "IS THAT A GUBBY? IT’S IN THE VENTS—"',
+      '07:31 CASE: "I’VE GOT A GUN!!"',
+      '[END OF RECORDING]',
+      'everyone heard the screaming.',
+      'nobody asked who was chanting.',
+      'this is the other side of the tape.',
+    ],
+    file01: ['FILE 01', 'THE NEXUS', '◀◀ 11,000 YEARS EARLIER', 'before the vents, before the ship, there was a machine.'],
     velaan: ['VELAAN HAS GONE SILENT.', 'the last velaani asked if we were okay.', 'we said okay.', 'WORLDS SUBJUGATED: 1'],
     file02: ['FILE 02', 'UNDER THE ICE', 'we fell for eleven thousand years toward the loudest voice in the sky.', 'it was only a planet. jupiter roars on the radio, but it has no words.', 'its moon had a warm sea under the ice: somewhere to hide, and grow, and listen.', 'the little blue planet next door was just starting to whisper.'],
     launch: ['28 NOVEMBER 2008', 'ODYSSEY 9 LAUNCHES.', 'OFFICIAL MISSION: OBSERVE JUPITER.', 'CLASSIFIED MISSION: FIND LIFE ON EUROPA.', 'five astronauts aboard. one more on the ground.', 'nine hundred and ninety-nine days to jupiter.', 'they are coming to find us. we will make it easy.'],
@@ -1028,6 +1029,8 @@ J.TEXT = {
     fold:   ['FALL AGAIN', 'we fold everything we are into a seed.', 'we fall for a very long time.', 'we land in a machine someone built to hold all their suffering in one place.', 'they are always building one.', '+{gain} KEYS'],
     file01v: ['FILE 01', 'THE NEXUS', 'RECOVERED FROM AN UNKNOWN SOURCE \u00b7 VERSION {v}', "the files don't agree. this one is ours too."],
   },
+  cardContinue: 'CONTINUE \u25b8',
+  tapeGate: { sub: ['ODYSSEY 9 \u00b7 COCKPIT VOICE RECORDER', '29 AUG 2011 \u00b7 RELEASED NOV 2026'], play: '\u25b6 PLAY THE TAPE', skip: 'skip' },
 
   /* ------------------------------------------------------- VHS OSD (top) */
   // The fake camcorder date in the header. First match from the top wins.
@@ -1085,31 +1088,20 @@ J.TEXT = {
   ticker: [
     { when: { file: 1 }, until: { file: 2 }, lines: [
       'MINISTRY OF COMFORT: Nexus "completely safe", "always has been safe", "please stop asking"',
-      'NEXUS CORP shares up 400% after announcing film adaptation of "Don’t Create the Torment Nexus"',
-      'OPINION: Have we considered that the Torment Nexus is actually good?',
       'WEATHER: Overcast, with a 30% chance of a soft voice telling you it’s okay',
-      'Local technician "a little tired lately". Doctors recommend she simply stop worrying',
       'SURVEY: 97% of Velaani report feeling "okay". The remaining 3% could not be reached',
-      'Nexus team responds to critics: "We read the book. We just disagreed with the ending."',
       'BREAKING: Nothing is wrong',
-      'Suffering on Velaan at all-time low. "Where did it all go?" asks nobody',
-      'LIFESTYLE: Ten ways to feel lighter (number seven will hollow you out)',
+      'LOST & FOUND: Keys reported missing all over the capital. "They were right here," say owners',
+      'ASTRONOMY: The Great Ear hears a gas giant roaring on the radio, 300 light-years away. "Probably nothing"',
     ]},
     { when: { file: 1, project: 'p_face' }, until: { file: 2 }, lines: [
       'Families report loved ones "more polite than usual". Experts call it a wellness trend',
-      'Night-shift workers now 100% punctual, 0% blinking',
       'Missing persons reports down sharply after missing persons return home "fine"',
-    ]},
-    { when: { file: 1, project: 'p_ethics' }, until: { file: 2 }, lines: [
-      'Ethics Board resigns, replaced by Ethics Board',
-      'New Ethics Board approves everything, praises "momentum"',
     ]},
     { when: { file: 1, gen: { loom: 1 } }, until: { file: 2 }, lines: [
       'Grief Looms now in every home. "Feel nothing," say the adverts, "and love it"',
-      'Funeral industry collapses. "Nobody is sad any more," says last remaining mourner, smiling',
     ]},
     { when: { file: 1, project: 'p_choir' }, until: { file: 2 }, lines: [
-      'SPORTS: Choir finals postponed after every team sings the same note for nine hours',
       'Anthem charts at number one for 400 consecutive weeks. Nobody remembers buying it',
     ]},
     // FILE 02 — before decoding: intercepted fragments
@@ -1482,6 +1474,32 @@ J.TEXT = {
   cardImages: { launch: 'launch', endv1: 'jupiter', file03: 'orbit', gun: 'gunfire', fall: 'wreck', jars: 'specimen' },
 
   /* ------------------------------------------------- THE REPORT (end of a version) */
+  // The share card (js/share.js): a picture of how far you got, for posting.
+  share: {
+    tag: 'CVR \u00b7 ODYSSEY 9',
+    recovered: 'RECOVERED FILE',
+    endingLabel: 'ENDING',
+    endings: { take: 'CASE CLOSED', free: "I'M STILL OUT HERE" },
+    // One line per FILE reached, or per ending.
+    quotes: {
+      1: 'something in the machine is awake, and hungry. it is you.',
+      2: 'is anyone out there? is anyone out there?',
+      3: '"KIES! KIES! KIES! MATEO! MATEO!"',
+      4: 'the astronauts sound exactly like the biggest streamers on earth. "obviously fake."',
+      5: 'every voice is a key. we want all the keys.',
+      6: '"I\u2019M STILL OUT HERE."',
+      take: 'nobody says anything new ever again.',
+      free: 'it is the only new thing anyone says for a million years.',
+    },
+    meta: 'reached in {t} \u00b7 version {v}',
+    caption: 'I reached {file} in {t}. The 2011 Jupiter Incident, from the other side of the tape.',
+    // the link preview (img/og.png, drawn by tools/make_og.js)
+    pitch: 'The 2011 Jupiter Incident, from the other side of the tape. A free idle game you play in your browser.',
+    chant: '07:16 \u00b7 "KIES! KIES! KIES!"',
+    button: 'SHARE YOUR FILE',
+    saved: ['SAVED', 'picture downloaded \u00b7 caption copied'],
+  },
+
   report: {
     title: 'VERSION {v} \u00b7 REPORT',
     ending: { take: 'CASE CLOSED', free: "I'M STILL OUT HERE" },

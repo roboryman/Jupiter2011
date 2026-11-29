@@ -5,13 +5,13 @@
 An incremental game about the 2011 Jupiter Incident, played from the side of the Kies.
 A fan-made parody of the internet story.
 
-**Version 0.7.0**
+**Version 0.8.0**
 ---
 
 ## How to play
 
-Play it in your browser at **https://roboryman.github.io/Jupiter2011/**. Progress saves in
-your browser automatically.
+Play it in your browser at **https://roboryman.github.io/Jupiter2011/**, on a computer or a
+phone. Progress saves in your browser automatically.
 
 ---
 

@@ -82,13 +82,17 @@ window.J = window.J || {};
 J.CONFIG = {
 
   /* ---------------------------------------------------------------- VERSION */
-  version: '0.7.0',          // shown in Settings. Bump when you release.
+  version: '0.8.0',          // shown in Settings. Bump when you release.
 
   logMax: 50,                // entries kept in the on-screen log (everything is kept in the Archive)
 
-  // Your own link, shown under ABOUT in Settings. Leave `link` empty to hide it
-  // (its secret achievement is hidden too). Example: 'https://instagram.com/yourname'
-  creator: { name: '', link: '' },
+  // Your own link, shown under ABOUT in Settings and on the share card. Leave
+  // `link` empty to hide it (its secret achievement is hidden too).
+  creator: { name: '@merrickryman', link: 'https://instagram.com/merrickryman' },
+  // A tip jar, shown under ABOUT and on the end-of-version report. Leave `link` empty to hide it.
+  support: { name: 'ko-fi.com/roboryman', link: 'https://ko-fi.com/roboryman' },
+  // The game's public address, printed on the share card.
+  url: 'https://roboryman.github.io/Jupiter2011/',
 
   /* ------------------------------------------------------------------- TIME */
   time: {
@@ -106,6 +110,16 @@ J.CONFIG = {
     backupKey: 'jupiter2011.save.bak',
     autosaveSeconds: 30,
     exportPrefix: 'J2011:',        // export codes start with this
+  },
+
+  // A fresh game starts with only the eye, the souls and the log. The rest of
+  // the screen appears as it becomes useful (first version only; later
+  // versions and saves past FILE 01 show everything they have).
+  reveal: {
+    hunger: 15,                // hand-harvests before the HUNGER meter appears
+    tabs: 1,                   // broods owned before the tab row appears
+    hint: 1,                   // broods owned before the NEXT bar appears
+    buyAmount: 10,             // broods owned before the x1 / x10 / x25 / MAX buttons appear
   },
 
   /* -------------------------------------------------------------- HARVEST */
@@ -443,16 +457,14 @@ J.CONFIG = {
     { id: 'p_okay',    file: 1, cost: { souls: 1500 },     req: { gen: { whisper: 10 }, soulsTotal: 1500 },
       effects: [{ genMult: 'whisper', x: 3 }] },
     { id: 'p_feed',    file: 1, cost: { souls: 1500 },    req: { gen: { hollow: 1 } },
-      effects: [{ unlock: 'ticker' }] },
-    { id: 'p_ethics',  file: 1, cost: { souls: 15000 },   req: { gen: { loom: 3 } },
-      effects: [{ globalMult: 1.5 }] },
+      effects: [{ unlock: 'ticker' }, { globalMult: 1.5 }, { fileMult: 1, x: 2 }] },
     { id: 'p_choir',   file: 1, cost: { souls: 40000 },   req: { gen: { loom: 6 } },
       effects: [] },                                           // unlocks The Choir
     { id: 'p_anthem',  file: 1, cost: { souls: 1.5e6 },   req: { gen: { choir: 5 } },
       effects: [{ genMult: 'choir', x: 10 }] },
-    { id: 'p_consume', file: 1, cost: { souls: 1.5e7 },     req: { project: 'p_anthem', gen: { choir: 10 } },
+    { id: 'p_consume', file: 1, cost: { souls: 1e7 },     req: { project: 'p_anthem', gen: { choir: 10 } },
       effects: [{ worlds: 1 }] },
-    { id: 'p_seed',    file: 1, cost: { souls: 3e7 },     req: { project: 'p_consume' },
+    { id: 'p_seed',    file: 1, cost: { souls: 2e7 },     req: { project: 'p_consume' },
       effects: [{ file: 2 }] },                                // END OF FILE 01: the seed falls toward Jupiter
 
     // ---------------- FILE 02 — UNDER THE ICE ----------------
