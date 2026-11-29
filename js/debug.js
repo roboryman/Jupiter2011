@@ -6,6 +6,7 @@
  *    - speed up time (x10, x100, x1000)
  *    - skip ahead by a few minutes of production
  *    - give souls / echoes / keys, spawn a Pale Soul, end a phase of the last fight
+ *    - make a label glitch now (FILE 03 onward)
  *  Saves made while debugging are normal saves. Export first if you care.
  * ========================================================================== */
 
@@ -29,7 +30,7 @@ window.J = window.J || {};
         <button data-act="skip1">+1 min</button><button data-act="skip10">+10 min</button>
         <button data-act="souls">souls x10</button><button data-act="echoes">+1k echoes</button>
         <button data-act="pale">pale soul</button><button data-act="phase">end fight phase</button>
-        <button data-act="keys">+50 keys</button><button data-act="hide">hide</button>
+        <button data-act="keys">+50 keys</button><button data-act="glitch">glitch</button><button data-act="hide">hide</button>
       </div>
       <pre id="debug-info"></pre>`;
     box.addEventListener('click', (e) => {
@@ -48,6 +49,7 @@ window.J = window.J || {};
         case 'pale': if (!G.rt.pale) G.spawnPale(); break;
         case 'phase': if (G.bossActive()) { s.boss.dmg = G.bossResolve() * (1 - 1e-10); G.tick(0.1); } break;
         case 'keys': s.meta.keys += 50; s.meta.keysTotal += 50; G.recalc(); break;
+        case 'glitch': J.ui.glitchSoon(); break;   // FILE 03+, with Animations and Screen effects on
         case 'hide': box.hidden = true; break;
       }
     });

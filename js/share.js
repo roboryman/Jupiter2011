@@ -12,7 +12,7 @@
  *                                       'link' (1200x630, the link preview) or
  *                                       'icon' (180x180, the home-screen icon)
  *  J.share.open(info)                   info: { file, time, version, ending }
- *  The words are in content.js (TEXT.share); the address and handle in config.js.
+ *  The words are in content.js (TEXT.share); the address in config.js.
  * ========================================================================== */
 
 window.J = window.J || {};
@@ -155,7 +155,6 @@ window.J = window.J || {};
     ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, W, H);
     if (icon) { drawEye(ctx, 90, 94, 156); return canvas; }   // the home-screen icon
     const url = (C.url || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
-    const handle = (C.creator && C.creator.name) || '';
 
     if (link) {
       // The link preview: the eye on the left, the pitch on the right.
@@ -198,7 +197,6 @@ window.J = window.J || {};
     vhsTitle(ctx, T.title, cx, 1700, 104, 960);
     font(ctx, 36, false); ctx.fillStyle = COL.faint; ctx.fillText(T.subtitle, cx, 1758);
     font(ctx, 38, false); ctx.fillStyle = COL.text; ctx.fillText(url, cx, 1828);
-    if (handle) { ctx.fillStyle = COL.kies; ctx.fillText(handle, cx, 1878); }
     scanlines(ctx, W, H);
     return canvas;
   };

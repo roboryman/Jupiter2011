@@ -13,7 +13,10 @@
  *
  *  J.audio.play('harvest')  — names: harvest, crit, buy, upgrade, project,
  *  research, achievement, paleSpawn, paleCatch, file, card, deny, tx, blip,
- *  conquest, phase, gun, fold, chant (the KIES chant), tapeStart
+ *  conquest, phase, gun, fold, chant (the KIES chant), tapeStart, glitch,
+ *  powerDown, alarm, shipChime, countdown, warcry, vents, reload, tapeStop
+ *  J.audio.line(who, text) — the sound of one line of a recording: a radio
+ *  "voice" (a murmur, never words), or the alarm, chant, gunfire... it describes
  *  J.audio.music.setFile(n) — the music follows the current FILE
  *  (7 = the fight with Case, 8 = the quiet after the ending).
  *
@@ -123,12 +126,14 @@ window.J = window.J || {};
   }
 
   // A sung vowel: a buzzy source shaped by two formant filters (f1, f2).
-  function vowel(f0, start, dur, gain, f1, f2) {
+  // `out` = where it goes (default: the effects bus); `to` = glide to this pitch.
+  function vowel(f0, start, dur, gain, f1, f2, out, to) {
     const t = ctx.currentTime + start;
     const o = ctx.createOscillator();
     o.type = 'sawtooth';
     o.frequency.setValueAtTime(f0 * 1.08, t);
-    o.frequency.exponentialRampToValueAtTime(f0, t + 0.07);
+    o.frequency.exponentialRampToValueAtTime(f0, t + Math.min(0.07, dur * 0.4));
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(gain, t + 0.025);
@@ -141,8 +146,23 @@ window.J = window.J || {};
       bg.gain.value = lvl;
       o.connect(b); b.connect(bg); bg.connect(g);
     });
-    g.connect(sfxGain);
+    g.connect(out || sfxGain);
     o.start(t); o.stop(t + dur + 0.05);
+  }
+
+  // A bad radio: band-limited, a little overdriven. Returns its input node.
+  let crunch = null;
+  function radio(muffled) {
+    if (!crunch) {
+      crunch = new Float32Array(1024);
+      for (let i = 0; i < 1024; i++) crunch[i] = Math.tanh(((i / 1023) * 2 - 1) * 2.5);
+    }
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 320;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = muffled ? 650 : 2900;
+    const sh = ctx.createWaveShaper(); sh.curve = crunch;
+    const g = ctx.createGain(); g.gain.value = 0.5;
+    hp.connect(lp); lp.connect(sh); sh.connect(g); g.connect(sfxGain);
+    return hp;
   }
 
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -219,6 +239,64 @@ window.J = window.J || {};
         for (let v = 0; v < 7; v++) vowel(rnd(170, 300), t0 + 0.03 + rnd(0, 0.045), 0.26, 0.2, rnd(270, 330), rnd(2150, 2500));
         noise(t0 + 0.25, 0.13, 0.07, 'bandpass', 5200);
       }
+    },
+    // A label on screen flickers: a tiny dropout of static.
+    glitch() {
+      noise(0, 0.05, 0.05, 'bandpass', 3200);
+      noise(0.1, 0.03, 0.035, 'bandpass', 2600);
+    },
+    // 07:20, MAIN POWER FAILURE: everything winds down, then the emergency relay clunks in.
+    powerDown() {
+      tone('sawtooth', 120, 0, 1.6, 0.22, { to: 22, lowpass: 900 });
+      tone('sine', 60, 0, 1.8, 0.25, { to: 18 });
+      noise(0.02, 0.08, 0.3, 'lowpass', 900);
+      tone('square', 55, 1.95, 0.07, 0.2, { lowpass: 500 });
+      noise(1.95, 0.05, 0.2, 'bandpass', 1400);
+    },
+    // The ship's computer, alarmed: two falling notes, twice.
+    alarm() {
+      [0, 0.34].forEach((d) => {
+        tone('square', 988, d, 0.14, 0.06, { lowpass: 3000 });
+        tone('square', 740, d + 0.15, 0.14, 0.06, { lowpass: 3000 });
+      });
+    },
+    // The ship's computer, calm: one soft chime before it speaks.
+    shipChime() {
+      tone('sine', 1318, 0, 0.35, 0.1);
+      tone('sine', 988, 0.12, 0.45, 0.09);
+    },
+    // "ESCAPE POD LAUNCH IN 7 · 6 · 5 · 4 · 3 · 2 · 1", then the pod goes.
+    countdown() {
+      for (let i = 0; i < 7; i++) tone('square', i === 6 ? 1320 : 880, i * 0.95, 0.12, 0.05, { lowpass: 2600 });
+      noise(6.7, 1.6, 0.3, 'lowpass', 300, 2500);
+      tone('sawtooth', 50, 6.7, 1.6, 0.25, { to: 140, lowpass: 400, attack: 0.1 });
+    },
+    // [ALIEN WAR CRY]: the chant's crowd, one long falling "aah".
+    warcry() {
+      for (let v = 0; v < 9; v++) {
+        const f0 = rnd(190, 360);
+        vowel(f0, rnd(0, 0.15), 2.3, 0.16, rnd(680, 780), rnd(1050, 1200), null, f0 * 0.5);
+      }
+      noise(0, 2.2, 0.06, 'bandpass', 2200);
+    },
+    // [SOMETHING MOVES IN THE VENTS]: a scrape through sheet metal, and a knock.
+    vents() {
+      noise(0, 1.4, 0.16, 'bandpass', 500, 1400);
+      noise(0.5, 0.9, 0.1, 'bandpass', 900, 400);
+      tone('square', 212, 1.5, 0.06, 0.12, { lowpass: 1200 });
+      tone('square', 318, 1.58, 0.05, 0.08, { lowpass: 1200 });
+    },
+    // [RELOADING]: click, clack.
+    reload() {
+      noise(0, 0.03, 0.3, 'bandpass', 2600);
+      tone('square', 320, 0, 0.02, 0.06);
+      noise(0.28, 0.05, 0.3, 'bandpass', 1700);
+      tone('square', 180, 0.28, 0.03, 0.08);
+    },
+    // [END OF RECORDING]: the tape slows to a stop.
+    tapeStop() {
+      tone('sawtooth', 220, 0, 0.55, 0.14, { to: 28, lowpass: 1200 });
+      noise(0, 0.5, 0.12, 'lowpass', 4000, 200);
     },
     // The tape starts: a mechanical clunk, then hiss.
     tapeStart() {
@@ -302,6 +380,71 @@ window.J = window.J || {};
   };
 
   /* Static hiss used by the black box player while it plays. */
+  /* ----------------------------------------------------------------- VOICES
+   * No words and no speech synthesis: a murmur shaped like a voice on a bad
+   * radio. Each speaker has their own pitch; shouting is higher, louder and
+   * quicker; a question rises at the end; "DARREN?" (not quite him) wobbles.
+   * --------------------------------------------------------------------- */
+  const VOICE = { CASE: 92, FORREST: 118, JOE: 128, DARREN: 138, MATEO: 160, NICK: 108, 'MISSION CONTROL': 108, 'ODYSSEY 9': 118, SHIP: 150, US: 145, CALM: 120 };
+  const VOWELS = [[730, 1090], [530, 1840], [270, 2290], [570, 840], [300, 870], [660, 1720]];
+
+  /** Murmur a line in `who`'s voice. Returns how long it lasts (seconds). */
+  A.voice = function (who, text, opts) {
+    if (!A.enabled || !ctx) return 0;
+    opts = opts || {};
+    const name = String(who || '').replace(/[^A-Z0-9 ]/g, '').trim();
+    const shout = /!/.test(text) || (/[A-Z]{3}/.test(text) && !/[a-z]/.test(text));
+    const wrong = /\?$/.test(String(who || ''));
+    const flat = name === 'SHIP';
+    let f0 = opts.f0 || VOICE[name] || 140;
+    if (shout && !flat) f0 *= 1.3;
+    const words = String(text).replace(/\[[^\]]*\]/g, ' ').split(/\s+/).filter(Boolean).length || 3;
+    const syl = Math.min(22, Math.max(3, Math.round(words * 1.4)));
+    const step = flat ? 0.11 : shout ? 0.1 : 0.125;
+    const out = radio(opts.muffled || /INAUDIBLE/.test(text));
+    const asks = /\?/.test(text);
+    let t = opts.delay || 0;
+    noise(t, 0.05, 0.1, 'bandpass', 1800);                       // the mic keys up
+    t += 0.06;
+    for (let i = 0; i < syl; i++) {
+      const [a, b] = VOWELS[Math.floor(Math.random() * VOWELS.length)];
+      const drift = flat ? 1 : (1.1 - (i / syl) * 0.2) * (asks && i > syl - 3 ? 1.25 : 1);
+      const f = f0 * drift * (wrong ? 1 + (Math.random() - 0.5) * 0.45 : flat ? 1 : rnd(0.96, 1.04));
+      const d = flat ? step : step * rnd(0.7, 1.3);
+      vowel(f, t, d, shout ? 0.5 : 0.35, a * rnd(0.95, 1.05), b * rnd(0.95, 1.05), out);
+      if (Math.random() < 0.45) noise(t + d * 0.85, 0.03, 0.08, 'highpass', 3500, null, out);   // a consonant
+      t += d + (Math.random() < 0.18 ? 0.09 : 0.012);                // the gaps between words
+    }
+    noise(t, 0.07, 0.08, 'bandpass', 1500);                       // and lets go
+    return t + 0.1;
+  };
+
+  /** The sound of one line of a recording (the black box, the cold open). Returns its length. */
+  A.line = function (who, text) {
+    if (!A.enabled || !ctx) return 0;
+    if (ctx.state === 'suspended') ctx.resume();
+    const t = String(text || ''), later = (sec, name) => setTimeout(() => A.play(name), sec * 1000);
+    try {
+      if (/KIES! KIES!/.test(t)) { SOUNDS.chant(); return 1.3; }
+      if (/\[GUNFIRE\]/.test(t)) { SOUNDS.gun(); later(1.1, 'reload'); later(1.8, 'gun'); return 2.8; }
+      if (/ESCAPE POD LAUNCH/.test(t)) { SOUNDS.alarm(); SOUNDS.countdown(); return 7.5; }
+      if (/WAR CRY/.test(t)) { SOUNDS.warcry(); return 2.4; }
+      if (/^\[END OF/.test(t)) { SOUNDS.tapeStop(); A.hiss(false); return 0.6; }
+      if (/IN THE VENTS\]/.test(t)) { SOUNDS.vents(); return 1.8; }
+      if (/TWO VOICES/.test(t)) {
+        A.voice('DARREN', 'AAAH! AAAH! AAAH! AAAH!', { f0: 250 });
+        return Math.max(2, A.voice('CALM', 'it is all right. it is all right now. everything is okay.'));
+      }
+      if (String(who) === 'SHIP') {
+        SOUNDS[/WARNING|BREACH|LOST|FAILURE|LAUNCH/.test(t) ? 'alarm' : 'shipChime']();
+        return A.voice('SHIP', t, { delay: 0.6 });
+      }
+      if (who) return A.voice(who, t);
+      SOUNDS.blip();
+    } catch (e) { /* never let audio break the game */ }
+    return 0.3;
+  };
+
   A.hiss = function (on) {
     if (!ctx) return;
     if (on && !A._hiss) {

@@ -113,6 +113,7 @@ J.newState = function () {
       typing: true,          // typewriter effect in the log
       logOrder: 'new',       // log: 'new' (newest entry on top) | 'old' (oldest on top) (v0.7)
       cards: 'new',          // story cards: 'all' | 'new' (only ones not seen before) | 'never' (v0.6)
+      notice: true,          // the game notices you: tab title while away, how long you were gone, your clock (v0.9)
     },
   };
 };

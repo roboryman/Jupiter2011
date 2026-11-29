@@ -1365,8 +1365,8 @@ window.J = window.J || {};
     const entry = { k, t: s.stats.timePlayed };
     s.log.push(entry);
     if (s.log.length > C.logMax) s.log.splice(0, s.log.length - C.logMax);
-    // Everything except achievements and Lattice notes also goes into the Archive.
-    if (!/^(ach|res):/.test(k)) s.archive.push({ k, t: entry.t, f: J.mods ? J.mods.file : 1 });
+    // Everything except achievements, Lattice notes and "you were gone" notes also goes into the Archive.
+    if (!/^(ach|res|away):/.test(k)) s.archive.push({ k, t: entry.t, f: J.mods ? J.mods.file : 1 });
     J.emit('story', entry);
   };
   /** Add a one-off story entry (only the first time). */

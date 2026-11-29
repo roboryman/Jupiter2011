@@ -147,6 +147,7 @@ button { font: inherit; color: inherit; }
   text-shadow: 1.5px 0 0 rgba(255, 59, 47, 0.75), -1.5px 0 0 rgba(120, 220, 255, 0.35);
 }
 .subtitle { color: var(--faint); font-size: 0.8rem; white-space: nowrap; }
+.subtitle.us { color: #c4544b; }
 .file-label {
   margin-left: auto;
   font-family: var(--font-head);
@@ -1053,6 +1054,7 @@ body.lattice-maxed #lattice-intro { display: none; }
 .report-table .best { color: var(--amber); }
 .crew-row.missing .crew-status { color: var(--amber); }
 .log-head.lh-card { color: var(--pale); }
+.log-head.lh-away { color: var(--faint); }
 
 /* ============================================================================
  *  PHONES (and short landscape screens)
@@ -1080,6 +1082,8 @@ body.lattice-maxed #lattice-intro { display: none; }
   .file-label { grid-area: file; margin: 0; font-size: 0.72rem; overflow: hidden; text-overflow: ellipsis; }
   .osd { grid-area: osd; justify-content: flex-end; font-size: 0.66rem; gap: 6px; min-width: 0; overflow: hidden; }
   .osd .rec { font-size: 0; gap: 0; flex: none; }   /* just the red dot */
+  .osd.live .rec { font-size: inherit; gap: 4px; }
+  .osd.live #osd-date { display: none; }
   .osd-counter { display: none; }
   #osd-date { overflow: hidden; text-overflow: ellipsis; min-width: 0; color: var(--dim); }
   .m-status { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.95rem; }
@@ -1185,6 +1189,60 @@ body.lattice-maxed #lattice-intro { display: none; }
   .card-lines p { font-size: 1.02rem; }
   .debug { bottom: 90px; }
 }
+
+/* ============================================================================
+ *  THE SCREEN GOES WRONG (v0.9) — classes set by js/ui.js (updateInfection)
+ * ========================================================================== */
+/* A label says something it shouldn't, for a moment. */
+.glitching { position: relative; }
+.glitching::after {
+  content: attr(data-glitch);
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: inherit;
+  background: var(--bg); color: var(--kies);
+  font-family: var(--font-head); letter-spacing: 0.08em;
+  overflow: hidden; white-space: nowrap;
+  text-shadow: 2px 0 0 rgba(120, 220, 255, 0.45);
+}
+.tab.glitching::after, .label.glitching::after { justify-content: center; }
+
+/* 07:20: main power failure. The lights flicker out, then come back red. */
+.blackout .app { animation: blackout 2.1s steps(1) forwards; }
+@keyframes blackout {
+  0% { filter: brightness(1); } 6% { filter: brightness(0.06); } 12% { filter: brightness(0.75); }
+  17% { filter: brightness(0.03); } 72% { filter: brightness(0.03); } 78% { filter: brightness(0.45) saturate(0.5); }
+  84% { filter: brightness(0.1); } 100% { filter: brightness(0.9) saturate(0.75); }
+}
+.emergency .app { filter: brightness(0.9) saturate(0.75); }
+.emergency .crt::after {
+  background: radial-gradient(ellipse at center, rgba(255, 40, 30, 0.03) 35%, rgba(110, 0, 0, 0.55) 100%);
+  animation: emergency 3.2s ease-in-out infinite;
+}
+@keyframes emergency { 50% { opacity: 0.55; } }
+
+/* The crew's vitals (FILE 03): a heartbeat, until there isn't one. */
+.crew-name::before {
+  content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  margin-right: 8px; vertical-align: 1px; background: var(--dim);
+}
+.crew-row.alive .crew-name::before { background: #7be08a; box-shadow: 0 0 5px #7be08a; animation: heartbeat 1.1s ease-in-out infinite; }
+.crew-row.taken .crew-name::before { width: 12px; height: 2px; border-radius: 0; vertical-align: 3px; background: var(--kies); box-shadow: 0 0 4px var(--kies); }
+.crew-row.missing .crew-name::before { background: var(--amber); animation: rec-blink 2.4s steps(1) infinite; }
+.crew-row.escaped .crew-name::before { background: var(--pale); }
+.crew-row.taken { opacity: 0.7; }
+@keyframes heartbeat { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.5); } 24% { transform: scale(1); } 36% { transform: scale(1.3); } }
+
+/* FILE 04: the hive is live. */
+.osd.live .rec { color: var(--bg); background: var(--kies); padding: 1px 6px 1px 4px; gap: 5px; }
+.osd.live .rec-dot { background: var(--bg); box-shadow: none; }
+.osd-viewers { color: var(--kies); }
+
+/* THE QUIET: every ship goes dark, and so does everything but the fight. */
+.quiet .col-right, .quiet .col-left .secondary, .quiet .col-left .meters, .quiet .ticker,
+.quiet #panel-hive > .block:not(.boss-block), .quiet #panel-hive > .next-hint, .quiet .topbar .brand, .quiet .file-label {
+  opacity: 0.16; transition: opacity 2.5s ease;
+}
+.quiet .boss-block { box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35); position: relative; z-index: 1; }
 
 /* Touch screens: no keyboard hints. */
 @media (hover: none) and (pointer: coarse) {

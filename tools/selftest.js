@@ -547,6 +547,25 @@ function file6() {
   check('every project, milestone and ticker line is still reachable', !C.projects.some((p) => p.id === 'p_ethics') && !JSON.stringify(T.ticker).includes('p_ethics'));
 }
 
+/* ------------------------------------------------------- v0.9: the game notices you, the screen goes wrong */
+{
+  G.newGame();
+  const s = J.state;
+  check('the game notices you by default', s.settings.notice === true);
+  const old = JSON.parse(JSON.stringify(J.newState()));
+  delete old.settings.notice;
+  check('an older save gets the setting too', J.save.normalize(old).settings.notice === true);
+  const before = s.archive.length;
+  G.log('away:tab:420');
+  check('"you were gone" notes stay out of the Archive', s.archive.length === before && s.log.some((e) => e.k === 'away:tab:420'));
+  G.bump('cameBack');
+  check('coming back earns its secret', s.achievements.a_back !== undefined);
+  const N = T.notice, I = T.infect;
+  check('a tab title for every FILE', [1, 2, 3, 4, 5, 6].every((f) => (N.titles[f] || []).length > 0));
+  check('glitch words from FILE 03 on', [3, 4, 5, 6].every((f) => (I.words[f] || []).length > 0) && C.infect.glitchFrom === 3);
+  check('the notice timings make sense', C.notice.awayTab > 0 && C.notice.awayClosed >= C.notice.awayTab && C.infect.glitchMax > C.infect.glitchMin);
+}
+
 /* ------------------------------------------------------- words that are gone for good */
 {
   const all = JSON.stringify(J.TEXT) + JSON.stringify(C);

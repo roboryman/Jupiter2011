@@ -866,6 +866,7 @@ J.TEXT = {
     a_hisface:    { name: 'His Face',                 desc: "Wear Case's face." },
     a_signal:     { name: 'Follow the Signal',        desc: 'Follow the person who made this.' },
     a_evidence:   { name: 'Evidence Locker',          desc: 'Recover every image.' },
+    a_back:       { name: 'Are You Still Out There?', desc: 'Leave for a while, and come back.' },
   },
 
   /* ----------------------------------------------------------------- STORY */
@@ -1474,6 +1475,59 @@ J.TEXT = {
   cardImages: { launch: 'launch', endv1: 'jupiter', file03: 'orbit', gun: 'gunfire', fall: 'wreck', jars: 'specimen' },
 
   /* ------------------------------------------------- THE REPORT (end of a version) */
+  // THE GAME NOTICES YOU (v0.9): the tab title while you are away, a line
+  // when you come back, and your own clock during the incident.
+  notice: {
+    // Tab title while the tab is hidden, by FILE. Rotates every config.notice.titleEvery seconds.
+    titles: {
+      1: ['(1) it\u2019s okay', '(1) are you okay?', '(1) okay. okay. okay.'],
+      2: ['(1) is anyone out there?', '(1) we are very still', '(1) is anyone out there?'],
+      3: ['(1) KIES KIES KIES', "(1) they're in the vents", '(1) hello? hello?'],
+      4: ['(1) obviously fake', '(1) part 3 is coming', '(1) we are live'],
+      5: ['(1) every voice is a key', '(1) we want all the keys', '(1) okay'],
+      6: ["(1) i'm still out here", '(1) stop talking', "(1) i'm still out here"],
+    },
+    head: 'SIGNAL REACQUIRED',
+    // The tab was open but hidden: the hive kept working.
+    tab: [
+      'you were gone {d}. we practised your voice.',
+      '{d} without you. we kept your place warm.',
+      'you looked away for {d}. something sat in your chair.',
+      'welcome back. {d}. we counted every second. we like counting.',
+    ],
+    // The game was closed: nothing happens while it is closed.
+    closed: [
+      'you were gone {d}. nothing moved. we waited.',
+      '{d} in the dark. we held very still until you came back.',
+      'you left for {d}. we did not. we cannot.',
+    ],
+    units: { minute: ['a minute', '{n} minutes'], hour: ['an hour', '{n} hours'], day: ['a day', '{n} days'] },
+    // FILE 03, when the Kies breach the hull at 07:12 ship time.
+    clock: '07:12 on odyssey 9. {time} where you are.',
+    clockParts: {
+      night: 'you should be asleep. so should they.',
+      morning: 'early. they were early too.',
+      day: 'the middle of your day. the last minutes of theirs.',
+      evening: 'late. it gets late very fast out here.',
+    },
+  },
+
+  // THE SCREEN GOES WRONG (v0.9): from FILE 03 the Kies are in the interface too.
+  infect: {
+    subtitle: "we're in the vents",          // replaces the subtitle once the hull is breached
+    // Labels flicker to one of these for a moment, by FILE.
+    words: {
+      3: ['KIES', 'IN THE VENTS', 'HELLO?', 'BRO', 'GET THE GUN', 'MATEO'],
+      4: ['OBVIOUSLY FAKE', 'PART 3', 'LIKE & SHARE', 'KIES', 'WE ARE LIVE'],
+      5: ['EVERY VOICE', 'IS A KEY', 'OKAY', 'KIES'],
+      6: ["I'M STILL OUT HERE", 'STOP TALKING', 'OKAY', 'NO'],
+    },
+    rec: 'REC',
+    live: 'LIVE',                             // FILE 04: the hive is streaming
+    watching: '{n} WATCHING',
+    noSignal: '[ NO SIGNAL ]',                // the ticker during THE QUIET
+  },
+
   // The share card (js/share.js): a picture of how far you got, for posting.
   share: {
     tag: 'CVR \u00b7 ODYSSEY 9',

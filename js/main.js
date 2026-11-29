@@ -25,6 +25,7 @@
     G.init(saved || J.newState());
     J.ui.fullRebuild();
     if (!saved) G.beginStory();     // fresh game: title card + intro
+    else J.ui.onLoad(J.state.savedAt);   // "you were gone..." (if it was a while)
     J.save.lastSaved = J.state.savedAt || 0;
 
     startLoops();
@@ -80,6 +81,7 @@
       if (document.hidden) {
         logicTick();          // bank the time up to now
         J.save.write();
+        J.ui.onHidden();
       } else {
         // Catch up on the time spent in the background while still counted as
         // hidden (so no Pale Soul timer runs for that stretch), then redraw.
@@ -88,6 +90,7 @@
         let dt = Math.min((now - lastTick) / 1000, C.time.maxCatchUpSeconds);
         lastTick = now;
         if (dt > 0) G.tick(dt * (J.debug.speed || 1));
+        J.ui.onVisible();
         J.ui.update();
       }
     });

@@ -43,8 +43,9 @@
         <span class="file-num" id="file-num">FILE 01</span>
         <span class="file-name" id="file-name">THE NEXUS</span>
       </div>
-      <div class="osd" aria-hidden="true">
-        <span class="rec"><span class="rec-dot"></span>REC</span>
+      <div class="osd" id="osd" aria-hidden="true">
+        <span class="rec"><span class="rec-dot"></span><span id="rec-label">REC</span></span>
+        <span class="osd-viewers" id="osd-viewers" hidden></span>
         <span id="osd-date">VELAAN</span>
         <span class="osd-counter" id="osd-counter">0:00:00</span>
       </div>
@@ -335,7 +336,7 @@
             </div>
             <div class="setting">
               <button type="button" class="toggle" id="set-crt" aria-pressed="true">Screen effects</button>
-              <p class="setting-help">Scanlines, grain and vignette.</p>
+              <p class="setting-help">Scanlines, grain and vignette, and the screen going wrong later in the story.</p>
             </div>
             <div class="setting">
               <div class="setting-label" id="lbl-cards">Story cards</div>
@@ -357,6 +358,10 @@
             <div class="setting">
               <button type="button" class="toggle" id="set-typing" aria-pressed="true">Typewriter log</button>
               <p class="setting-help">Log entries type themselves out.</p>
+            </div>
+            <div class="setting">
+              <button type="button" class="toggle" id="set-notice" aria-pressed="true">The game notices you</button>
+              <p class="setting-help">The tab&rsquo;s title changes while you are away, the log remembers how long you were gone, and FILE 03 knows what time it is where you are. Nothing leaves your browser.</p>
             </div>
           </section>
 

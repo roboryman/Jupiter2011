@@ -82,12 +82,12 @@ window.J = window.J || {};
 J.CONFIG = {
 
   /* ---------------------------------------------------------------- VERSION */
-  version: '0.8.0',          // shown in Settings. Bump when you release.
+  version: '0.9.0',          // shown in Settings. Bump when you release.
 
   logMax: 50,                // entries kept in the on-screen log (everything is kept in the Archive)
 
-  // Your own link, shown under ABOUT in Settings and on the share card. Leave
-  // `link` empty to hide it (its secret achievement is hidden too).
+  // Your own link, shown under ABOUT in Settings. Leave `link` empty to hide it
+  // (its secret achievement is hidden too).
   creator: { name: '@merrickryman', link: 'https://instagram.com/merrickryman' },
   // A tip jar, shown under ABOUT and on the end-of-version report. Leave `link` empty to hide it.
   support: { name: 'ko-fi.com/roboryman', link: 'https://ko-fi.com/roboryman' },
@@ -120,6 +120,21 @@ J.CONFIG = {
     tabs: 1,                   // broods owned before the tab row appears
     hint: 1,                   // broods owned before the NEXT bar appears
     buyAmount: 10,             // broods owned before the x1 / x10 / x25 / MAX buttons appear
+  },
+
+  // THE GAME NOTICES YOU (v0.9). Can be turned off in Settings.
+  notice: {
+    awayTab: 120,              // seconds the tab must be hidden before "you were gone..." is logged
+    awayClosed: 300,           // seconds the game must be closed before it is logged on the next visit
+    titleEvery: 6,             // seconds between tab-title lines while the tab is hidden
+  },
+
+  // THE SCREEN GOES WRONG (v0.9), from FILE 03 on. Needs Animations and Screen effects.
+  infect: {
+    glitchFrom: 3,             // first FILE where labels flicker to the wrong word
+    glitchMin: 18,             // seconds between flickers (random in range)
+    glitchMax: 40,
+    glitchMs: 160,             // how long one flicker lasts
   },
 
   /* -------------------------------------------------------------- HARVEST */
@@ -711,7 +726,8 @@ J.CONFIG = {
   //                               researchCount, conquered, transmissions,
   //                               blackboxPlayed, formsTried, recordingPlayed,
   //                               folds, keysTotal, hands, saidOkay, quietBest,
-  //                               paleMissed, bareFace, titleTaps, followed
+  //                               paleMissed, bareFace, titleTaps, followed,
+  //                               cameBack
   //   { research: 'id' }        — that Lattice node is learned
   //   { project: 'id' }         — that project is done
   //   { took: 'id' }            — that world / star has been taken
@@ -785,5 +801,7 @@ J.CONFIG = {
     { id: 'a_signal',     when: { stat: 'followed', gte: 1 }, secret: true, needsCreator: true },
     // v6
     { id: 'a_evidence',   when: { custom: 'allEvidence' }, file: 4 },
+    // v0.9
+    { id: 'a_back',       when: { stat: 'cameBack', gte: 1 }, secret: true },
   ],
 };

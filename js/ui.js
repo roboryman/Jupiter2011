@@ -1002,6 +1002,73 @@ window.J = window.J || {};
   }
 
   /* =====================================================================
+   *  THE SCREEN GOES WRONG — from FILE 03 the Kies are in the interface too:
+   *  labels flicker to the wrong word, the lights go out at 07:20 and come
+   *  back red, the crew's vitals go flat, FILE 04 is a live stream, and in
+   *  THE QUIET everything but the fight goes dark. Flickers and lighting
+   *  need Animations and Screen effects; numbers in config.infect.
+   * =================================================================== */
+  const INF = { wait: 8, viewers: 0, viewersAt: 0 };
+  const infectFx = () => UI.animOn && s().settings.screenFx;
+
+  function updateInfection() {
+    const md = m(), st = s(), root = document.documentElement, I = T.infect;
+    if (root.dataset.file !== String(md.file)) root.dataset.file = md.file;
+    const breached = G.has.projects.has('p_vents');
+    setText($('game-subtitle'), breached ? I.subtitle : T.subtitle);
+    toggle($('game-subtitle'), 'us', breached);
+    // 07:20, MAIN POWER FAILURE: red emergency lighting until the wreck (FILE 04)
+    toggle(root, 'emergency', md.file === 3 && G.has.projects.has('p_joe') && st.settings.screenFx);
+    // FILE 04: the hive is streaming. The audience grows with the harvest.
+    const live = md.file === 4;
+    toggle($('osd'), 'live', live);
+    setText($('rec-label'), live ? I.live : I.rec);
+    show($('osd-viewers'), live);
+    if (live && performance.now() - INF.viewersAt > 1000) {
+      INF.viewersAt = performance.now();
+      const sps = Math.max(1, G.totalSps());
+      const base = Math.min(8.1e9, 1e4 * Math.pow(10, Math.max(0, Math.log10(sps) - 12) * 0.6));
+      INF.viewers = Math.round(base * (0.98 + Math.random() * 0.04));
+      setText($('osd-viewers'), J.tpl(I.watching, { n: fmt(INF.viewers) }));
+    }
+    // THE QUIET (the second phase of the last fight): no radio, no light
+    const ph = G.bossPhase();
+    toggle(root, 'quiet', !!ph && ph.id === 'quiet');
+  }
+
+  /** Every so often, one label on screen says something it shouldn't. */
+  function infectFrame(dt) {
+    if ((INF.wait -= dt) > 0) return;
+    const IC = C.infect;
+    INF.wait = IC.glitchMin + Math.random() * (IC.glitchMax - IC.glitchMin);
+    if (!infectFx() || m().file < IC.glitchFrom || UI.cardOpen || document.hidden || BB.open || SL.open) return;
+    const words = T.infect.words[m().file] || T.infect.words[3];
+    const H = window.innerHeight;
+    const cands = [...document.querySelectorAll('.block-title, .tab, .label, .gen-name, .project-name, .upgrade-name, #file-name, .crew-name')]
+      .filter((e) => { if (!e.offsetParent) return false; const r = e.getBoundingClientRect(); return r.top > 0 && r.bottom < H && r.width > 0; });
+    if (!cands.length) return;
+    const e = cands[Math.floor(Math.random() * cands.length)];
+    e.dataset.glitch = words[Math.floor(Math.random() * words.length)];
+    const flick = (ms) => { e.classList.add('glitching'); setTimeout(() => e.classList.remove('glitching'), ms); };
+    flick(IC.glitchMs);
+    setTimeout(() => flick(IC.glitchMs * 0.6), IC.glitchMs * 2);
+    J.audio.play('glitch');
+  }
+
+  /** The debug panel's GLITCH button: the next frame flickers a label. */
+  UI.glitchSoon = function () { INF.wait = 0; };
+
+  /** 07:20: the lights go out. */
+  function powerFailure(id) {
+    if (id !== 'p_joe') return;
+    J.audio.play('powerDown');
+    if (!infectFx()) return;
+    const root = document.documentElement;
+    root.classList.remove('blackout'); void root.offsetWidth; root.classList.add('blackout');
+    setTimeout(() => root.classList.remove('blackout'), 2200);
+  }
+
+  /* =====================================================================
    *  REVEALS — a fresh game starts with the eye, the souls and the log.
    *  Everything else appears once it is useful (thresholds in config.reveal).
    *  Worked out from the save each time, so nothing extra is stored.
@@ -1705,9 +1772,10 @@ window.J = window.J || {};
       BB.t += dt;
       const lines = bbLines();
       while (BB.shown < lines.length && lines[BB.shown].t <= BB.t) {
-        bbShowLine(lines[BB.shown++]);
+        const l = lines[BB.shown++];
+        bbShowLine(l);
         BB.pulse = 1;
-        J.audio.play('blip');
+        BB.voice = Math.max(BB.voice || 0, J.audio.line(l.who, l.text));   // the line's sound: a voice, an alarm, gunfire...
       }
       if (BB.t >= bbTrack().length) {
         bbSetPlaying(false);
@@ -1722,9 +1790,11 @@ window.J = window.J || {};
     if (!bbColors) { const cs = getComputedStyle(document.documentElement); bbColors = { a: cs.getPropertyValue('--kies').trim(), b: cs.getPropertyValue('--line-2').trim() }; }
     cx.clearRect(0, 0, cv.width, cv.height);
     BB.pulse = Math.max(0, BB.pulse - dt * 1.5);
+    BB.voice = Math.max(0, (BB.voice || 0) - dt);
+    const loud = Math.max(BB.pulse, BB.voice > 0 ? 0.8 : 0);
     const n = 90, w = cv.width / n;
     for (let i = 0; i < n; i++) {
-      const amp = BB.playing ? 0.12 + Math.random() * (0.35 + BB.pulse * 0.6) : 0.04;
+      const amp = BB.playing ? 0.12 + Math.random() * (0.35 + loud * 0.6) : 0.04;
       const h = Math.max(2, amp * cv.height);
       cx.fillStyle = BB.playing ? bbColors.a : bbColors.b;
       cx.fillRect(i * w + 1, (cv.height - h) / 2, w - 2, h);
@@ -2085,6 +2155,7 @@ window.J = window.J || {};
     updateLattice();
     updateFeatures();
     updateReveals();
+    updateInfection();
     updateTransmission();
     updateVoyage();
     updateCrew();
@@ -2107,6 +2178,65 @@ window.J = window.J || {};
       if (UI.activeTab === 'settings') updateLastSaved();
     }
   };
+
+  /* =====================================================================
+   *  THE GAME NOTICES YOU — the tab's title while you are away, a log line
+   *  when you come back, and your own clock during the incident (FILE 03).
+   *  Nothing leaves the browser. Can be turned off in Settings.
+   * =================================================================== */
+  const NOTICE = { title: document.title, timer: null, hiddenAt: 0 };
+  const noticeOn = () => s().settings.notice !== false;
+
+  /** The tab was hidden (main.js). */
+  UI.onHidden = function () {
+    NOTICE.hiddenAt = Date.now();
+    clearTimeout(NOTICE.timer);
+    if (!noticeOn()) return;
+    const lines = T.notice.titles[m().file] || T.notice.titles[1];
+    let i = Math.floor(Math.random() * lines.length);
+    const next = () => {
+      document.title = lines[i++ % lines.length];
+      NOTICE.timer = setTimeout(next, C.notice.titleEvery * 1000);
+    };
+    NOTICE.timer = setTimeout(next, 1500);
+  };
+
+  /** The tab is back (main.js). */
+  UI.onVisible = function () {
+    clearTimeout(NOTICE.timer);
+    document.title = NOTICE.title;
+    if (!NOTICE.hiddenAt) return;
+    const away = (Date.now() - NOTICE.hiddenAt) / 1000;
+    NOTICE.hiddenAt = 0;
+    if (noticeOn() && away >= C.notice.awayTab) logAway('tab', away);
+  };
+
+  /** A save was loaded: the game was closed since `savedAt` (main.js). */
+  UI.onLoad = function (savedAt) {
+    const away = savedAt ? (Date.now() - savedAt) / 1000 : 0;
+    if (noticeOn() && away >= C.notice.awayClosed) logAway('closed', away);
+  };
+
+  function logAway(kind, sec) {
+    G.log('away:' + kind + ':' + Math.round(sec));
+    G.bump('cameBack');
+  }
+
+  /** 400 seconds -> "7 minutes" (words in content.js). */
+  function awayWords(sec) {
+    const U = T.notice.units;
+    const say = (u, n) => (n === 1 ? U[u][0] : J.tpl(U[u][1], { n }));
+    if (sec < 90 * 60) return say('minute', Math.max(1, Math.round(sec / 60)));
+    if (sec < 36 * 3600) return say('hour', Math.round(sec / 3600));
+    return say('day', Math.round(sec / 86400));
+  }
+
+  /** The hull is breached at 07:12 ship time: what time is it where you are? */
+  function noteClock(id) {
+    if (id !== 'p_vents' || !noticeOn()) return;
+    const d = new Date();
+    G.log('clock:' + d.getHours() + ':' + d.getMinutes());
+  }
 
   /* =====================================================================
    *  RECOVERED LOG
@@ -2143,6 +2273,18 @@ window.J = window.J || {};
     if (k.startsWith('res:')) {
       const id = k.slice(4), t = T.research[id] || {};
       return { head: { cls: 'lh-res', text: '◇ LATTICE · ' + (t.name || id) }, sub: G.res[id] ? G.describe(G.res[id].effects, t.effect) : '' };
+    }
+    if (k.startsWith('away:')) {
+      const [, kind, secs] = k.split(':');
+      const pool = T.notice[kind] || T.notice.tab, sec = Number(secs) || 0;
+      return { head: { cls: 'lh-away', text: '\u25cc ' + T.notice.head }, lines: [J.tpl(pool[sec % pool.length], { d: awayWords(sec) })] };
+    }
+    if (k.startsWith('clock:')) {
+      const [, h, mi] = k.split(':').map(Number);
+      const d = new Date(); d.setHours(h, mi, 0, 0);
+      const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+      const part = h < 5 || h >= 22 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'day' : 'evening';
+      return { lines: [J.tpl(T.notice.clock, { time }) + ' ' + T.notice.clockParts[part]] };
     }
     const txt = T.story[k] || T.milestoneText[k];
     if (!txt) return { lines: [] };
@@ -2239,6 +2381,7 @@ window.J = window.J || {};
   UI.frame = function (dt) {
     bbFrame(dt);
     sleepFrame(dt);
+    infectFrame(dt);
     if (!typeQueue.length) { if (caret.parentNode) caret.remove(); return; }
     if (UI.cardOpen) return; // wait until the caption card is closed
     // fall behind? finish everything except the newest entry instantly
@@ -2372,11 +2515,15 @@ window.J = window.J || {};
     J.audio.unlock();
     J.audio.play('tapeStart');
     const lines = cardLines('tape').slice(1);
-    const step = 1.15;
+    const step = 1.5;
     const end = fillCardLines(lines, step);
+    J.audio.hiss(true);
     lines.forEach((line, i) => {
-      const sfx = /KIES!/.test(line) ? 'chant' : /GUN!!/.test(line) ? 'gun' : /^\[END/.test(line) ? 'file' : null;
-      if (sfx) CARD.timers.push(setTimeout(() => J.audio.play(sfx), (0.5 + i * step) * 1000));
+      const cvr = line.match(CVR_LINE);
+      if (!cvr && !/^\[/.test(line)) return;                     // prose: silence
+      const at = (0.5 + i * step) * 1000;
+      CARD.timers.push(setTimeout(() => J.audio.line(cvr ? cvr[2] : '', cvr ? cvr[3] : line), at));
+      if (cvr && /GUN!!/.test(cvr[3])) CARD.timers.push(setTimeout(() => J.audio.play('gun'), at + 1100));
     });
     $('card-skip').hidden = true;
     const cont = $('card-continue');
@@ -2396,6 +2543,7 @@ window.J = window.J || {};
     UI.cardOpen = false;
     CARD.gate = false;
     CARD.timers.splice(0).forEach(clearTimeout);
+    if (CARD.key === 'tape') J.audio.hiss(false);
   }
 
   UI.closeCard = function () {
@@ -2469,7 +2617,8 @@ window.J = window.J || {};
     if (sig !== ticker.sig) { ticker.sig = sig; ticker.bag = []; }
     let text, glitch = false;
     const glitches = T.tickerGlitch[m().file];
-    if (glitches && Math.random() < 0.06) { text = glitches[Math.floor(Math.random() * glitches.length)]; glitch = true; }
+    if (document.documentElement.classList.contains('quiet')) { text = T.infect.noSignal; glitch = true; }
+    else if (glitches && Math.random() < 0.06) { text = glitches[Math.floor(Math.random() * glitches.length)]; glitch = true; }
     else {
       if (!ticker.bag.length) {
         ticker.bag = pools.flatMap((p) => p.lines).sort(() => Math.random() - 0.5);
@@ -2547,6 +2696,7 @@ window.J = window.J || {};
     setAttr($('set-anim'), 'aria-pressed', animationsWanted() ? 'true' : 'false');
     setAttr($('set-crt'), 'aria-pressed', st.screenFx ? 'true' : 'false');
     setAttr($('set-typing'), 'aria-pressed', st.typing ? 'true' : 'false');
+    setAttr($('set-notice'), 'aria-pressed', st.notice ? 'true' : 'false');
     setAttr($('set-sound'), 'aria-pressed', st.sound ? 'true' : 'false');
     $('set-volume').value = Math.round(st.volume * 100);
     setText($('volume-val'), Math.round(st.volume * 100) + '%');
@@ -2577,6 +2727,7 @@ window.J = window.J || {};
     $('set-anim').addEventListener('click', () => { s().settings.animations = !animationsWanted(); UI.applySettings(); });
     $('set-crt').addEventListener('click', () => { s().settings.screenFx = !s().settings.screenFx; UI.applySettings(); });
     $('set-typing').addEventListener('click', () => { s().settings.typing = !s().settings.typing; UI.applySettings(); });
+    $('set-notice').addEventListener('click', () => { s().settings.notice = !s().settings.notice; UI.applySettings(); });
     $('set-sound').addEventListener('click', () => {
       s().settings.sound = !s().settings.sound;
       UI.applySettings();
@@ -2794,7 +2945,7 @@ window.J = window.J || {};
     J.on('sleep-start', (e) => openSleep(e.from, e.to));
     J.on('voyage-arrived', () => { UI.toast('ODYSSEY 9', 'has arrived at Jupiter'); J.audio.play('tx'); });
 
-    J.on('project-done', () => { projSig = '?'; });
+    J.on('project-done', (id) => { projSig = '?'; noteClock(id); powerFailure(id); });
     J.on('file-change', () => { J.fx.flash(true); });
     J.on('research-bought', () => updateLattice());
 
