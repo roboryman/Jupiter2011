@@ -302,19 +302,20 @@ J.CONFIG = {
 
   // MEMORIES — permanent upgrades bought with KEYS (in the KEYS tab).
   memories: [
-    { id: 'k_hand',    cost: 3,   effects: [{ clickMult: 2 }, { handPower: 1.25 }] },
-    { id: 'k_velaan',  cost: 5,   effects: [{ fileMult: 1, x: 2 }] },
-    { id: 'k_ice',     cost: 10,  effects: [{ fileMult: 2, x: 2 }, { unlock: 'sleep' }] },
-    { id: 'k_pale',    cost: 10,  effects: [{ paleInterval: 0.75 }, { paleAuto: 0.5 }] },
-    { id: 'k_lattice', cost: 15,  effects: [{ echoMult: 1.5 }] },
-    { id: 'k_keys',    cost: 20,  effects: [{ critChance: 0.03 }, { critMult: 3 }] },
-    { id: 'k_still',   cost: 20,  effects: [{ stillMax: 0.25 }] },
-    { id: 'k_ship',    cost: 30,  effects: [{ fileMult: 3, x: 2 }, { fileMult: 4, x: 2 }] },
-    { id: 'k_skip',    cost: 25,  special: 'skip', effects: [] },   // see `skip` above
-    { id: 'k_faces',   cost: 40,  effects: [{ formSlots: 1 }] },
-    { id: 'k_stars',   cost: 50,  effects: [{ fileMult: 5, x: 2 }, { fileMult: 6, x: 2 }] },
-    { id: 'k_case',    cost: 60,  effects: [{ bossResolve: 0.5 }] },
-    { id: 'k_many',    cost: 100, effects: [{ globalMult: 1.5 }, { echoMult: 1.5 }] },
+    // Priced so the first fall (~50 keys) buys two or three of the early ones, not all of them.
+    { id: 'k_hand',    cost: 8,   effects: [{ clickMult: 2 }, { handPower: 1.25 }] },
+    { id: 'k_velaan',  cost: 12,  effects: [{ fileMult: 1, x: 2 }] },
+    { id: 'k_ice',     cost: 20,  effects: [{ fileMult: 2, x: 2 }, { unlock: 'sleep' }] },
+    { id: 'k_pale',    cost: 15,  effects: [{ paleInterval: 0.75 }, { paleAuto: 0.5 }] },
+    { id: 'k_lattice', cost: 25,  effects: [{ echoMult: 1.5 }] },
+    { id: 'k_keys',    cost: 30,  effects: [{ critChance: 0.03 }, { critMult: 3 }] },
+    { id: 'k_still',   cost: 30,  effects: [{ stillMax: 0.25 }] },
+    { id: 'k_ship',    cost: 45,  effects: [{ fileMult: 3, x: 2 }, { fileMult: 4, x: 2 }] },
+    { id: 'k_skip',    cost: 35,  special: 'skip', effects: [] },   // see `skip` above
+    { id: 'k_faces',   cost: 55,  effects: [{ formSlots: 1 }] },
+    { id: 'k_stars',   cost: 70,  effects: [{ fileMult: 5, x: 2 }, { fileMult: 6, x: 2 }] },
+    { id: 'k_case',    cost: 80,  effects: [{ bossResolve: 0.5 }] },
+    { id: 'k_many',    cost: 120, effects: [{ globalMult: 1.5 }, { echoMult: 1.5 }] },
   ],
 
   /* ---------------------------------------------------------------- BROODS */

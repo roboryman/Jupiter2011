@@ -291,7 +291,7 @@ J.TEXT = {
       name: 'Let Darren Look',
       desc: 'The flight engineer is out on the ice, near the landing site.',
       effect: '',
-      story: ['26 AUG 2011 \u2014 THE LANDER SETS DOWN ON EUROPA. DARREN WALKS ON THE ICE.', 'EVA LOG, DARREN: "THERE\u2019S SOMETHING UNDER THE ICE. A LOT OF SOMETHINGS. THEY MOVE TOGETHER LIKE THEY\u2019RE THINKING."', 'MATEO, ON COMMS: "they look like keys, bro." joe, the science officer, writes it in the log as K-I-E-S. we keep the spelling.'],
+      story: ['26 AUG 2011 \u2014 ODYSSEY 9 SETS DOWN ON THE ICE OF EUROPA. DARREN WALKS OUT ONTO IT.', 'EVA LOG, DARREN: "THERE\u2019S SOMETHING UNDER THE ICE. A LOT OF SOMETHINGS. THEY MOVE TOGETHER LIKE THEY\u2019RE THINKING."', 'MATEO, ON COMMS: "they look like keys, bro." joe, the science officer, writes it in the log as K-I-E-S. we keep the spelling.'],
     },
     p_vents: {
       name: 'Breach the Hull',
@@ -319,15 +319,15 @@ J.TEXT = {
     },
     p_forrest: {
       name: "Learn Forrest's Voice",
-      desc: 'The pilot is in the cockpit, bringing a dying ship down by hand. He talks to himself to stay calm.',
+      desc: 'The pilot is in the cockpit, trying to lift a dying ship off the ice. He talks to himself to stay calm.',
       effect: '',
-      story: 'forrest flies with no power and no autopilot, and he talks the whole time. we listen to every word. by 7:29 we can say all of them. we will need them in a minute.',
+      story: ['CVR 07:27 \u2014 FORREST: "EVERYBODY HOLD ON. WE\u2019RE LEAVING." ODYSSEY 9 LIFTS OFF THE ICE ON BACKUP POWER.', 'he is trying to reach orbit, where a ship can wait for help. we are already aboard. we were always going to be aboard.', 'forrest flies with no main power and no autopilot, and he talks the whole time. we listen to every word. by 7:29 we can say all of them. we will need them in a minute.'],
     },
     p_730: {
       name: 'Make the 7:30 Call',
       desc: 'Mission Control lost the line. They will want an explanation. Give them one that is not us.',
       effect: '',
-      story: ['07:30 \u2014 ODYSSEY 9 TO MISSION CONTROL, FORREST\u2019S VOICE: "THIS IS FORREST. I WAS TRYING TO PUSH A BUTTON TO GO TO THE MOON AND I ACCIDENTALLY PUSHED A BUTTON THAT MADE MY SPACESHIP GO TO JUPITER AND I CAN\u2019T DO ANYTHING TO STOP IT. I NEED HELP INSTANTLY."', 'NICK, CAPCOM: "FORREST, WHAT\u2019S YOUR EMERGENCY?"', 'forrest is still at the controls, fighting the descent. he never hears himself call. we tell them a stupid story about a stupid button. nobody sends soldiers to investigate a stupid accident. they send a press release.'],
+      story: ['07:30 \u2014 ODYSSEY 9 TO MISSION CONTROL, FORREST\u2019S VOICE: "THIS IS FORREST. I WAS TRYING TO PUSH A BUTTON TO GO TO THE MOON AND I ACCIDENTALLY PUSHED A BUTTON THAT MADE MY SPACESHIP GO TO JUPITER AND I CAN\u2019T DO ANYTHING TO STOP IT. I NEED HELP INSTANTLY."', 'NICK, CAPCOM: "FORREST, WHAT\u2019S YOUR EMERGENCY?"', 'forrest is still at the controls, fighting for orbit. he never hears himself call. we tell them a stupid story about a stupid button. nobody sends soldiers to investigate a stupid accident. they send a press release.'],
     },
     p_case: {
       name: 'Corner the Commander',
@@ -337,9 +337,9 @@ J.TEXT = {
     },
     p_fall: {
       name: 'Bring the Ship Down',
-      desc: 'Forrest is still at the controls. Nothing answers them.',
+      desc: 'Forrest never makes orbit. He is still at the controls. Nothing answers them.',
       effect: 'Ends FILE 03',
-      story: ['CVR 07:33 \u2014 ODYSSEY 9 COMES DOWN ON THE ICE OF EUROPA.', 'forty minutes later, the last transmission reaches houston: someone screaming, and then, very faintly, "kies, kies, kies."', 'the black box keeps recording. so do we.'],
+      story: ['CVR 07:33 \u2014 ODYSSEY 9 NEVER REACHES ORBIT. IT COMES BACK DOWN ON THE ICE OF EUROPA.', 'forty minutes later, the last transmission reaches houston: someone screaming, and then, very faintly, "kies, kies, kies."', 'the black box keeps recording. so do we.'],
     },
     // ---------------- FILE 04
     p_rescue: {
@@ -463,7 +463,7 @@ J.TEXT = {
       name: 'Follow the Small Light',
       desc: 'One small ship left Sol before we closed it.',
       effect: 'Unlocks the Hive World and Alpha Centauri',
-      story: 'it is case. nick is with him, and a handful of others. they are heading for alpha centauri as fast as a stolen colony ship will go. he is going to warn them.',
+      story: 'it is case, and a handful of others, in a stolen colony ship, heading for alpha centauri as fast as it will go. nick stayed behind. he was too old for the trip, and he knew it. case is going to warn them.',
     },
     p_forms: {
       name: 'Learn to Wear Them',
@@ -969,7 +969,7 @@ J.TEXT = {
     boss_3_end:  'the gun clicks. empty. he sits down on the ice and laughs, the way joe used to laugh. "okay," he says. "okay."',
     end_take:    ['we take him. it is very gentle. he says one new thing on the way in. we will never repeat it.', 'every voice in the galaxy is ours now. every key. every door.', 'nobody says anything new ever again.'],
     end_free:    ['we let him go. a story needs someone to tell it.', 'case takes the pod out past the edge of the galaxy, still broadcasting:', '"i\'m still out here. i\'m still out here."', 'it is the only new thing anyone says for a million years. we listen every night.'],
-    end_v4:      ['[ END OF RECOVERED MATERIAL. ]', '> the black box has a new recording on it: yours.', '> when you are ready, the KEYS tab lets you fall again.'],
+    end_v4:      ['[ END OF RECOVERED MATERIAL. MORE IS STILL BEING RECOVERED. ]', '> the black box has a new recording on it: yours.', '> when you are ready, the KEYS tab lets you fall again.'],
     finale_start: ['THE LAST WORDS.', 'we stop harvesting. there is nobody left to harvest from.', 'we start giving the voices back, the newest first.'],
     skip_note:   ['we remember velaan. we remember the anthem, and the seed, and the long fall.', 'we skip ahead.'],
     case_worn:   'we wear his face. it fits badly. it keeps trying to say no.',
@@ -1098,6 +1098,7 @@ J.TEXT = {
     { file: 4,                 text: 'EUROPA \u00b7 THE WRECK' },
     { project: 'p_case',       text: 'ODYSSEY 9 \u00b7 07:31' },
     { project: 'p_730',        text: 'HOUSTON \u00b7 07:30' },
+    { project: 'p_forrest',    text: 'ODYSSEY 9 \u00b7 07:27 \u00b7 LIFT-OFF' },
     { project: 'p_darren',     text: 'ODYSSEY 9 \u00b7 07:26' },
     { project: 'p_joe',        text: 'ODYSSEY 9 \u00b7 07:22' },
     { project: 'p_mateo',      text: 'ODYSSEY 9 \u00b7 07:16' },
@@ -1435,6 +1436,8 @@ J.TEXT = {
     no: 'NOT YET',
     memoriesTitle: 'MEMORIES',
     memoriesIntro: 'Bought with keys. They last forever.',
+    // The last tile in the Memories list: more is on the way.
+    soon: { name: 'Still being recovered', effect: 'More FILEs and more Memories are coming.', desc: 'The tape is longer than this. We have not finished listening.', price: 'COMING SOON' },
     owned: 'REMEMBERED',
     recordingsTitle: 'RECORDINGS',
     recordingsIntro: "Your black box from every earlier version. The files don't agree.",
@@ -1515,13 +1518,54 @@ J.TEXT = {
     { id: 'orbit',     img: 'img/evidence/orbit.jpg',     title: 'ODYSSEY 9 \u00b7 SATELLITE PASS', caption: 'Declassified. Taken by a passing satellite. The date stamp is wrong. Every date stamp is wrong.', unlock: { file: 3 }, credit: 'Creepypasta Fanon Wiki \u00b7 BBV77 \u00b7 CC BY-SA' },
     { id: 'surface',   img: 'img/evidence/surface.jpg',   title: 'EUROPA \u00b7 26 AUG 2011', caption: 'An unidentified crew member on the ice, near the landing site.', unlock: { project: 'p_log' }, credit: 'Creepypasta Fanon Wiki \u00b7 Flamencohfan99 \u00b7 CC BY-SA' },
     { id: 'lastphoto', img: 'img/evidence/lastphoto.jpg', title: "DARREN'S CAMERA \u00b7 LAST FRAME", caption: "The last photo on Darren's camera. Nobody knows who is holding the gun.", unlock: { project: 'p_darren' }, credit: 'Creepypasta Fanon Wiki \u00b7 TheMemerDude \u00b7 CC BY-SA' },
-    { id: 'gunfire',   img: 'img/evidence/gunfire.jpg',   title: 'RECOVERED FOOTAGE \u00b7 07:31', caption: 'Something on the ice, and someone shooting at it.', unlock: { project: 'p_case' }, credit: 'drawn in code for this game' },
-    { id: 'wreck',     img: 'img/evidence/wreck.jpg',     title: 'THE WRECK', caption: 'Odyssey 9, down on the ice of Europa.', unlock: { project: 'p_fall' }, credit: 'drawn in code for this game' },
-    { id: 'specimen',  img: 'img/evidence/specimen.jpg',  title: 'KIES SPECIMEN \u00b7 2016', caption: "From the probe's sample jars: two eyes, a mouth, thick red tendrils lined with teeth, and a head shaped like a key.", unlock: { project: 'p_recast' }, credit: 'drawn in code for this game' },
+    { id: 'gunfire',   img: 'img/evidence/gunfire.jpg',   title: 'RECOVERED FOOTAGE \u00b7 07:31', caption: 'Something on the ice, and someone shooting at it.', unlock: { project: 'p_case' }, credit: 'Fan-made \u201c2011 Jupiter Incident\u201d encyclopedia image \u00b7 author to be credited' },
+    { id: 'wreck',     img: 'img/evidence/wreck.jpg',     title: 'THE WRECK', caption: 'Odyssey 9, down on the ice of Europa.', unlock: { project: 'p_fall' }, credit: 'Fan-made \u201c2011 Jupiter Incident\u201d encyclopedia image \u00b7 author to be credited' },
+    { id: 'specimen',  img: 'img/evidence/specimen.jpg',  title: 'KIES SPECIMEN \u00b7 2016', caption: "From the probe's sample jars: two eyes, a mouth, thick red tendrils lined with teeth, and a head shaped like a key.", unlock: { project: 'p_recast' }, credit: 'Fan-made \u201c2011 Jupiter Incident\u201d encyclopedia image \u00b7 author to be credited' },
   ],
   cardImages: { launch: 'launch', endv1: 'jupiter', file03: 'orbit', gun: 'gunfire', fall: 'wreck', jars: 'specimen' },
 
   /* ------------------------------------------------- THE REPORT (end of a version) */
+  // CHANGELOG: what changed in each version, newest first. Shown in Settings,
+  // and written to CHANGELOG.md by `node tools/changelog.js`.
+  changelog: [
+    { v: '1.0.0', date: '2026-11-30', items: [
+      "Nick's thread: five new transmissions from the CAPCOM across FILEs 02 to 06, and his last recording on the black box.",
+      "THE LAST WORDS: after taking Case, give every voice back, one brood at a time, until the eye closes.",
+      'Numbers roll smoothly, buttons press down, and phones that can will buzz on a purchase.',
+      'FILE 03 makes sense now: Odyssey 9 is on the ice when the Kies get in, and Forrest lifts off at 07:27 trying to reach orbit.',
+      'Nick stays on Earth when Case leaves. He dies there in 2041, as his recording says.',
+      'The wreck, the 07:31 shooting and the Kies specimen are fan-made photos again, not drawings.',
+      "Photos that no story card shows (Darren's last frame, the first steps on Europa) open once when they are recovered.",
+      'THE QUIET no longer fades the rest of the screen.',
+      'Music and sound pause while the tab is hidden, instead of stuttering.',
+      'Memories cost more, so the first fall is a choice. A tile in the KEYS tab says more is coming.',
+      'This changelog.',
+    ]},
+    { v: '0.9.0', date: '2026-11-29', items: [
+      'The game notices you: the tab title while you are away, how long you were gone, and your own clock at 07:12.',
+      'From FILE 03 the screen goes wrong: flickering labels, a power failure, red emergency lighting, the crew\u2019s vitals.',
+      'FILE 04 is a live stream, with an audience that grows with your harvest.',
+      'The black box and the opening tape have sound: radio voices, alarms, the chant, gunfire.',
+    ]},
+    { v: '0.8.0', date: '2026-11-29', items: [
+      'A cold open: the recovered tape plays before FILE 01.',
+      'A shorter, calmer FILE 01: the screen fills in as you need it.',
+      'A proper phone layout: EYE, HIVE and LOG screens, and a small eye to harvest with while you shop.',
+      'Share a picture of how far you got.',
+    ]},
+    { v: '0.7.0', date: '2026-11-28', items: [
+      "Released to the public. Odyssey 9's voyage takes a fixed 999 days, and you can sleep through it.",
+    ]},
+    { v: '0.6.0', items: ['A report at the end of every version, a setting for story cards, and the 2012 rescue.'] },
+    { v: '0.5.0', items: ['Hands, the seed, and new projects in FILE 01 and FILE 04.'] },
+    { v: '0.4.0', items: ['FILE 06, the last ship, two endings, keys and falling again.'] },
+    { v: '0.3.0', items: ['FILE 05, the Archive, Odyssey 9 on the map, Forms, and music for every FILE.'] },
+    { v: '0.2.0', items: ['FILE 03 and FILE 04, transmissions, and taking worlds.'] },
+    { v: '0.1.0', items: ['FILE 01 and FILE 02: the eye, the broods, projects and the Lattice.'] },
+  ],
+  changelogTitle: 'CHANGELOG',
+  changelogOlder: 'Earlier versions',
+
   // THE LAST WORDS (v1.0): after the 'take' ending, give every voice back.
   // One step per brood (newest first), then the Hands, then Mateo, then the eye.
   finale: {

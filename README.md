@@ -18,7 +18,7 @@ phone. Progress saves in your browser automatically.
 ## License
 
 The game's code, text and code-drawn art are under the [MIT License](LICENSE), © 2026 roboryman.
-The fonts (SIL Open Font License) and the five edited wiki photos (CC BY-SA) keep their own
+The fonts (SIL Open Font License) and the eight edited fan-made photos keep their own
 licenses; see `LICENSE` and `img/evidence/CREDITS.md`.
 
 ---
@@ -27,9 +27,11 @@ licenses; see `LICENSE` and `img/evidence/CREDITS.md`.
 
 - Fonts: [Silkscreen](https://github.com/googlefonts/silkscreen) and
   [IBM Plex Mono](https://github.com/IBM/plex), SIL Open Font License (see `fonts/`).
-- All art and sound are generated in code, including three of the recovered photos in
-  `img/evidence/` (drawn by `tools/make_evidence.py`). The other five are fan-made lore images
-  from the Creepypasta Fanon Wiki (CC BY-SA), edited. See `img/evidence/CREDITS.md` for each
-  image's source and uploader. Images showing a recognisable person were left out on purpose.
+- All other art and all sound are generated in code. The eight recovered photos in
+  `img/evidence/` are fan-made lore images, edited with `tools/treat_photo.py`: five from the
+  Creepypasta Fanon Wiki (CC BY-SA) and three from a fan-made "encyclopedia entry" image. See
+  `img/evidence/CREDITS.md` for each image's source. Images showing a recognisable person were
+  left out on purpose.
+- What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 - Inspired by the "2011 Jupiter Incident" internet story (November 2026). The crew are
   fictional characters.

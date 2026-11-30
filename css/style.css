@@ -692,6 +692,9 @@ body.sleeping .app { filter: brightness(0.25); transition: filter 1.2s ease; }
 .memory.can .upgrade-effect { color: var(--amber); }
 .memory.owned { border-color: var(--amber); opacity: 0.8; cursor: default; }
 .memory.owned .price { color: var(--amber); font-family: var(--font-head); font-size: 0.7rem; }
+.memory-soon { border: 1px dashed var(--line-2); background: repeating-linear-gradient(45deg, var(--bg-1) 0 8px, #101016 8px 16px); color: var(--faint); cursor: default; }
+.memory-soon .upgrade-name { color: var(--dim); }
+.memory-soon .price { font-family: var(--font-head); font-size: 0.7rem; letter-spacing: 0.08em; color: var(--amber); }
 .recordings { display: flex; flex-direction: column; gap: 6px; }
 .recording-row { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; border: 1px solid var(--line); padding: 6px 10px; font-size: 0.88rem; }
 .rec-name { font-family: var(--font-head); font-size: 0.75rem; letter-spacing: 0.05em; }
@@ -779,6 +782,10 @@ input[type="range"] { width: 240px; max-width: 100%; accent-color: var(--kies); 
 .keys dt { font-family: var(--font-head); font-size: 0.78rem; color: var(--text); }
 .keys dd { margin: 0; color: var(--dim); }
 .about p { font-size: 0.85rem; }
+.cl-v { font-family: var(--font-head); font-weight: 400; font-size: 0.8rem; letter-spacing: 0.06em; margin: 10px 0 4px; color: var(--text); }
+.cl-list { margin: 0; padding-left: 18px; font-size: 0.85rem; color: var(--dim); }
+.cl-list li { margin-bottom: 3px; }
+.cl-older summary { cursor: pointer; font-family: var(--font-head); font-size: 0.72rem; letter-spacing: 0.06em; color: var(--faint); margin-top: 10px; }
 
 /* --------------------------------------------------------------------- LOG */
 .col-right { display: flex; flex-direction: column; }
@@ -1243,12 +1250,6 @@ body.lattice-maxed #lattice-intro { display: none; }
 .osd.live .rec-dot { background: var(--bg); box-shadow: none; }
 .osd-viewers { color: var(--kies); }
 
-/* THE QUIET: every ship goes dark, and so does everything but the fight. */
-.quiet .col-right, .quiet .col-left .secondary, .quiet .col-left .meters, .quiet .ticker,
-.quiet #panel-hive > .block:not(.boss-block), .quiet #panel-hive > .next-hint, .quiet .topbar .brand, .quiet .file-label {
-  opacity: 0.16; transition: opacity 2.5s ease;
-}
-.quiet .boss-block { box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35); position: relative; z-index: 1; }
 
 /* ============================================================================
  *  THE LAST WORDS (v1.0) — after the 'take' ending

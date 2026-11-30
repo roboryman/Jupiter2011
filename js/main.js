@@ -81,6 +81,7 @@
       if (document.hidden) {
         logicTick();          // bank the time up to now
         J.save.write();
+        J.audio.pause();      // timers crawl in hidden tabs: pause the sound rather than let it stutter
         J.ui.onHidden();
       } else {
         // Catch up on the time spent in the background while still counted as
@@ -90,6 +91,7 @@
         let dt = Math.min((now - lastTick) / 1000, C.time.maxCatchUpSeconds);
         lastTick = now;
         if (dt > 0) G.tick(dt * (J.debug.speed || 1));
+        J.audio.resume();
         J.ui.onVisible();
         J.ui.update();
       }

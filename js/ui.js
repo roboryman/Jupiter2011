@@ -774,6 +774,13 @@ window.J = window.J || {};
     });
   }
   const PH = { open: false, back: null };
+  // Recovered photos waiting to be shown (after any card or player closes).
+  const photoQueue = [];
+  function drainPhotos() {
+    if (!photoQueue.length || UI.cardOpen || PH.open || BB.open || SL.open || REP.open) return;
+    UI.openPhoto(photoQueue.shift());
+  }
+
   UI.openPhoto = function (id) {
     const e = evById(id);
     if (!e) return;
@@ -1102,7 +1109,7 @@ window.J = window.J || {};
    *  THE SCREEN GOES WRONG — from FILE 03 the Kies are in the interface too:
    *  labels flicker to the wrong word, the lights go out at 07:20 and come
    *  back red, the crew's vitals go flat, FILE 04 is a live stream, and in
-   *  THE QUIET everything but the fight goes dark. Flickers and lighting
+   *  THE QUIET the news ticker loses its signal. Flickers and lighting
    *  need Animations and Screen effects; numbers in config.infect.
    * =================================================================== */
   const INF = { wait: 8, viewers: 0, viewersAt: 0 };
@@ -1128,7 +1135,7 @@ window.J = window.J || {};
       INF.viewers = Math.round(base * (0.98 + Math.random() * 0.04));
       setText($('osd-viewers'), J.tpl(I.watching, { n: fmt(INF.viewers) }));
     }
-    // THE QUIET (the second phase of the last fight): no radio, no light
+    // THE QUIET (the second phase of the last fight): the ticker has no signal
     const ph = G.bossPhase();
     toggle(root, 'quiet', !!ph && ph.id === 'quiet');
   }
@@ -2001,6 +2008,12 @@ window.J = window.J || {};
       $('creator-line').hidden = false;
       a.addEventListener('click', () => G.bump('followed'));
     }
+    // CHANGELOG: the newest version in full, the rest folded away.
+    setText($('changelog-title'), T.changelogTitle);
+    const cl = T.changelog || [];
+    const verHtml = (e) => `<h3 class="cl-v">v${esc(e.v)}${e.date ? ` <span class="dim">\u00b7 ${esc(e.date)}</span>` : ''}</h3><ul class="cl-list">${e.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
+    $('changelog').innerHTML = (cl[0] ? verHtml(cl[0]) : '') +
+      (cl.length > 1 ? `<details class="cl-older"><summary>${esc(T.changelogOlder)}</summary>${cl.slice(1).map(verHtml).join('')}</details>` : '');
     const sp = C.support || {};
     if (sp.link) {
       [['support-link', 'support-line'], ['report-support-link', 'report-support']].forEach(([a, line]) => {
@@ -2130,6 +2143,10 @@ window.J = window.J || {};
         });
         box.appendChild(b);
       });
+      // More of the story is coming: a Memory nobody can buy yet.
+      box.appendChild(el('div', 'memory memory-soon',
+        `<span class="upgrade-name">${esc(K.soon.name)}</span><span class="upgrade-effect">${esc(K.soon.effect)}</span><span class="upgrade-desc">${esc(K.soon.desc)}</span>` +
+        `<span class="upgrade-cost"><span class="price">${esc(K.soon.price)}</span></span>`));
     }
 
     // Reports of every finished version
@@ -2254,6 +2271,7 @@ window.J = window.J || {};
     updateReveals();
     updateInfection();
     updateFinale();
+    drainPhotos();
     updateTransmission();
     updateVoyage();
     updateCrew();
@@ -3085,6 +3103,8 @@ window.J = window.J || {};
         const e = evById(id);
         UI.toast(T.evidenceNew, e.title + ' \u00b7 Records \u203a Evidence', 'pale');
         evSig = null;
+        // A photo no story card shows opens once, as soon as it is recovered.
+        if (s().settings.cards !== 'never' && !Object.values(T.cardImages || {}).includes(id)) photoQueue.push(id);
         return;
       }
       if (kind !== 'transmission' || !UI.ready) return;

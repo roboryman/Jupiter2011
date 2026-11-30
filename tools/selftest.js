@@ -601,6 +601,19 @@ function file6() {
   check('...and is on the black box after it', G.met(track.req) && track.lines[track.lines.length - 1].t <= track.length);
 }
 
+/* ------------------------------------------------------- v1.0: changelog, photos, Memories */
+{
+  check('the changelog leads with this version', T.changelog[0].v === C.version, T.changelog[0].v + ' vs ' + C.version);
+  const md = fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8');
+  check('CHANGELOG.md is up to date (node tools/changelog.js)', md.includes('## v' + C.version) && T.changelog[0].items.every((i) => md.includes(i)));
+  check('every recovered photo has a file and a credit', T.evidence.every((e) => e.credit && fs.existsSync(path.join(ROOT, e.img))));
+  const early = ['k_hand', 'k_velaan', 'k_ice', 'k_pale', 'k_lattice'].reduce((n, id) => n + G.mem[id].cost, 0);
+  check('the first fall cannot buy every early Memory', early > 60, early);
+  const forrest = [].concat(T.projects.p_forrest.story).join(' ');
+  check('FILE 03: Odyssey 9 lifts off before Forrest flies it', /LIFTS OFF THE ICE/.test(forrest) && !/bringing a dying ship down/.test(T.projects.p_forrest.desc));
+  check('Nick does not leave with Case', !/nick is with him/i.test(T.projects.p_follow.story));
+}
+
 /* ------------------------------------------------------- words that are gone for good */
 {
   const all = JSON.stringify(J.TEXT) + JSON.stringify(C);

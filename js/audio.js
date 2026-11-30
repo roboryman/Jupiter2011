@@ -45,7 +45,7 @@ window.J = window.J || {};
 
   /** Create the audio context (must be called from a user gesture). */
   A.unlock = function () {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    if (ctx) { if (ctx.state === 'suspended' && !A.hidden) ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ctx = new AC();
@@ -349,7 +349,7 @@ window.J = window.J || {};
   const MIN_GAP = { harvest: 0.035, crit: 0.05, buy: 0.03, deny: 0.15, blip: 0.05 };
 
   A.play = function (name) {
-    if (!A.enabled || !ctx || !SOUNDS[name]) return;
+    if (!A.enabled || !ctx || !SOUNDS[name] || A.hidden) return;
     if (ctx.state === 'suspended') ctx.resume();
     const now = ctx.currentTime;
     if (MIN_GAP[name] && lastPlayed[name] && now - lastPlayed[name] < MIN_GAP[name]) return;
@@ -379,7 +379,7 @@ window.J = window.J || {};
   };
   /** One heartbeat (lub-dub), k = 0..1 loudness. Five of them are coming closer. */
   A.heartbeat = function (k) {
-    if (!A.enabled || !ctx) return;
+    if (!A.enabled || !ctx || A.hidden) return;
     if (ctx.state === 'suspended') ctx.resume();
     try {
       tone('sine', 58, 0, 0.22, 0.12 + 0.5 * k, { to: 36 });
@@ -388,6 +388,21 @@ window.J = window.J || {};
   };
 
   /* Static hiss used by the black box player while it plays. */
+  /* --------------------------------------------------------- HIDDEN TAB
+   * Browsers slow timers down in hidden tabs, so generated music would
+   * stutter there. All sound pauses while the tab is hidden and picks up
+   * where it left off when you come back (main.js calls these).
+   * --------------------------------------------------------------------- */
+  A.hidden = false;
+  A.pause = function () {
+    A.hidden = true;
+    if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {});
+  };
+  A.resume = function () {
+    A.hidden = false;
+    if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+  };
+
   /* ----------------------------------------------------------------- VOICES
    * No words and no speech synthesis: a murmur shaped like a voice on a bad
    * radio. Each speaker has their own pitch; shouting is higher, louder and
@@ -398,7 +413,7 @@ window.J = window.J || {};
 
   /** Murmur a line in `who`'s voice. Returns how long it lasts (seconds). */
   A.voice = function (who, text, opts) {
-    if (!A.enabled || !ctx) return 0;
+    if (!A.enabled || !ctx || A.hidden) return 0;
     opts = opts || {};
     const name = String(who || '').replace(/[^A-Z0-9 ]/g, '').trim();
     const shout = /!/.test(text) || (/[A-Z]{3}/.test(text) && !/[a-z]/.test(text));
@@ -429,7 +444,7 @@ window.J = window.J || {};
 
   /** The sound of one line of a recording (the black box, the cold open). Returns its length. */
   A.line = function (who, text) {
-    if (!A.enabled || !ctx) return 0;
+    if (!A.enabled || !ctx || A.hidden) return 0;
     if (ctx.state === 'suspended') ctx.resume();
     const t = String(text || ''), later = (sec, name) => setTimeout(() => A.play(name), sec * 1000);
     try {
@@ -723,6 +738,8 @@ window.J = window.J || {};
     if (!ctx || !M.on || ctx.state !== 'running') return;
     const mood = MOODS[M.file], horizon = ctx.currentTime + 0.45;
     for (const L of clocks) {
+      // A late timer (a busy or hidden tab): skip the missed notes, never play them all at once.
+      if (L.next < ctx.currentTime - 0.1) L.next = ctx.currentTime + 0.05;
       let guard = 0;
       while (L.next < horizon && guard++ < 64) {
         try {
