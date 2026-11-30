@@ -1689,7 +1689,7 @@ J.TEXT = {
     meta: 'reached in {t} \u00b7 version {v}',
     caption: 'I reached {file} in {t}. The 2011 Jupiter Incident, from the other side of the tape.',
     // the link preview (img/og.png, drawn by tools/make_og.js)
-    pitch: 'The 2011 Jupiter Incident, from the other side of the tape. A free idle game you play in your browser.',
+    pitch: 'The 2011 Jupiter Incident, from the other side of the tape. A free incremental game you play in your browser.',
     chant: '07:16 \u00b7 "KIES! KIES! KIES!"',
     button: 'SHARE YOUR FILE',
     saved: ['SAVED', 'picture downloaded \u00b7 caption copied'],
