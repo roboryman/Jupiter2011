@@ -566,6 +566,41 @@ function file6() {
   check('the notice timings make sense', C.notice.awayTab > 0 && C.notice.awayClosed >= C.notice.awayTab && C.infect.glitchMax > C.infect.glitchMin);
 }
 
+/* ------------------------------------------------------- v1.0: THE LAST WORDS */
+{
+  G.newGame();
+  const s = J.state;
+  Object.assign(s.gens, { whisper: 120, larva: 80, choir: 40, brine: 30, key: 25, mouth: 12 });
+  s.hands = 12; s.souls = 1e40; s.stats.soulsTotal = 5e40;
+  s.ending = 'free'; G.recalc();
+  check('no last words after letting him go', !G.finaleOpen() && !G.startFinale());
+  s.ending = 'take'; G.recalc();
+  const keysBefore = G.keysOnFold();
+  check('the last words open after taking him', G.finaleOpen() && G.startFinale() && s.finale.on);
+  check('newest broods first, Mateo last, then the eye', JSON.stringify(s.finale.steps) === JSON.stringify(['mouth', 'brine', 'choir', 'larva', 'whisper', 'hands', 'key', 'eye']), JSON.stringify(s.finale.steps));
+  check('nothing is harvested any more', G.sps() === 0 && G.click() === null && !G.canAfford({ souls: 1 }));
+  let prev = s.souls, falling = true, steps = 0;
+  while (G.finaleNext()) { G.finaleStep(); steps++; if (!(s.souls < prev)) falling = false; prev = s.souls; }
+  check('souls fall at every step, to exactly nothing', falling && s.souls === 0 && steps === 8);
+  check('every brood and Hand given back', Object.values(s.gens).every((n) => !n) && s.hands === 0);
+  check('it ends on a card and a secret', s.finale.finished && s.cardsShown.finale === true && s.achievements.a_finale !== undefined);
+  check('giving them back costs no keys', G.keysOnFold() === keysBefore && keysBefore > 0);
+  check('a line for every step', ['hands', 'key', 'eye'].concat(C.generators.map((g) => g.id)).every((id) => !!T.finale.lines[id]));
+  G.fold();
+  check('falling again starts a fresh version without the last words', !J.state.finale.on && J.state.finale.steps.length === 0);
+}
+
+/* ------------------------------------------------------- v1.0: Nick's thread */
+{
+  const nick = C.transmissions.filter((t) => /^n_/.test(t.id));
+  check("Nick has five new transmissions, one per FILE from 02", nick.length === 5);
+  const track = T.blackbox.tracks.find((t) => t.id === 'nick');
+  G.newGame();
+  check("Nick's recording waits for his last call", track && !G.met(track.req));
+  J.state.transmissions.n_last = 'b'; G.recalc();
+  check('...and is on the black box after it', G.met(track.req) && track.lines[track.lines.length - 1].t <= track.length);
+}
+
 /* ------------------------------------------------------- words that are gone for good */
 {
   const all = JSON.stringify(J.TEXT) + JSON.stringify(C);

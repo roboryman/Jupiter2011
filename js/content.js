@@ -650,6 +650,13 @@ J.TEXT = {
       a: { label: '(say nothing)', reply: 'he waits for an answer for a long time. "right," he says. "you never could."' },
       b: { label: '(answer in his own voice)', reply: '"please," we say, in his voice, exactly the way he said it. the signal cuts out.' },
     },
+    // NICK, CAPCOM (v1.0). He never believed the button story. He could never say why.
+    n_echo: {
+      from: 'MISSION CONTROL \u00b7 MORNING CHECK \u00b7 NICK, CAPCOM',
+      text: '"odyssey 9, houston. you\'re coming in with an echo again. half a second behind me, every morning. anybody else hear that? ...no? okay. keys, keys, keys, mateo. see you tomorrow."',
+      a: { label: '(let the echo go)', reply: 'he writes it down as interference. he writes it down every morning for nine hundred and ninety-nine mornings. nobody reads it.' },
+      b: { label: '(say "see you tomorrow" with him)', reply: 'half a second behind him, exactly in his voice. he laughs, not sure why. the next morning he says it more quietly.' },
+    },
     t_capcom: {
       from: 'ODYSSEY 9 · SHIP AUTO-DIALS MISSION CONTROL',
       text: 'NICK, CAPCOM: "this is mission control. what is your status, forrest? forrest?"',
@@ -668,11 +675,23 @@ J.TEXT = {
       a: { label: '(hum)', reply: 'we hum. it is the velaani anthem, a half-step flat. case laughs once, like it hurt.' },
       b: { label: '(stay in the vents)', reply: 'we stay very still. "yeah," he says. "that\'s worse."' },
     },
+    n_offmic: {
+      from: 'MISSION CONTROL \u00b7 07:31 \u00b7 A HOT MIC',
+      text: 'NICK, OFF-MIC, TO NOBODY: "that wasn\'t forrest. forrest doesn\'t say \'instantly\'. that wasn\'t him."',
+      a: { label: '(let it go on the record)', reply: 'it goes in the transcript as [CROSSTALK]. nobody reads the crosstalk. he does, every night, for years.' },
+      b: { label: '(take the sentence out of him)', reply: 'he sits down. he cannot remember what he was going to say. he writes 7:30 on the back of his hand and does not know why.' },
+    },
     t_pirate4: {
       from: 'PIRATE SIGNAL \u00b7 CASE \u00b7 FROM PAST THE EDGE',
       text: '"you let me go, last time. i don\'t know why. i\'ve been out here a long time, telling it to nobody. thanks, i guess."',
       a: { label: '"a story needs someone to tell it."', reply: '"is that what i am?" he asks. "a story?" we do not answer. we are not sure what we are either.' },
       b: { label: '(say nothing)', reply: 'he keeps talking anyway. he is very good at talking to nobody now.' },
+    },
+    n_jars: {
+      from: 'UTAH TEST RANGE, 2016 \u00b7 RECOVERY RADIO \u00b7 NICK',
+      text: '"they let me come out for the capsule. for the crew, you know. the jars are cold. colder than they should be after three years. ...is that condensation, or is it moving?"',
+      a: { label: '(be condensation)', reply: 'it is condensation. it is condensation all the way to the clean room. he signs for the jars himself.' },
+      b: { label: '(move, once)', reply: 'he sees it. he files a report. the report is lost. he is moved to a desk job, then to a smaller desk, then home.' },
     },
     t_comment: {
       from: 'COMMENT UNDER THE RECORDING · 2.1M LIKES',
@@ -697,6 +716,12 @@ J.TEXT = {
       text: '"people keep asking me about the incident. honestly? i don\'t remember anything from before 2012. it\'s all a blur. it\'s fragmented."',
       a: { label: "(he doesn't. we made sure.)", reply: 'we took that morning out of him years ago, gently, the way you take out a splinter. he still has a feeling about 7:30. he just cannot say what it is.' },
       b: { label: '(let him try)', reply: 'eleven seconds of dead air. then he laughs and changes the subject. the clip gets six million views.' },
+    },
+    n_last: {
+      from: 'HOUSTON, 2041 \u00b7 A HOSPICE \u00b7 NICK, RECORDING',
+      text: '"if anything out there is listening. my name is nick. they tell me i said good morning to five people for nine hundred and ninety-nine mornings. i don\'t remember any of it. give them back. please. they were good kids."',
+      a: { label: '(let him finish)', reply: 'he talks until the tape runs out. we keep the tape. it is on the black box now.' },
+      b: { label: '"good morning, nick." (in Forrest\'s voice)', reply: '"...good morning, forrest," he says, and smiles. he dies that night, still smiling. the tape is on the black box now.' },
     },
     t_trisolaran: {
       from: 'ALPHA CENTAURI A · LISTENING POST',
@@ -727,6 +752,12 @@ J.TEXT = {
       text: '[A SPECIES WE NEVER REACHED SPEAKS WITH ITS HANDS.] case, underneath, translating: "they say: no."',
       a: { label: 'learn the signs', reply: 'we learn the signs. they mean no. we are learning to make them mean okay.' },
       b: { label: '(be still. watch.)', reply: 'we watch for a long time. they watch back. neither side blinks. we have more eyes.' },
+    },
+    n_loop: {
+      from: 'THE UNREACHED \u00b7 A RECORDING ON A LOOP',
+      text: 'case\'s ship is broadcasting two things on a loop, to every species that stopped talking: "i\'m still out here," and a dead man saying good morning.',
+      a: { label: '(listen)', reply: 'we listen. it is a voice we never took. it is very strange to hear one.' },
+      b: { label: '(jam it)', reply: 'we try. the good morning gets through anyway. good mornings always get through.' },
     },
     t_home: {
       from: 'SOL · EUROPA ORBIT · CASE',
@@ -867,6 +898,7 @@ J.TEXT = {
     a_signal:     { name: 'Follow the Signal',        desc: 'Follow the person who made this.' },
     a_evidence:   { name: 'Evidence Locker',          desc: 'Recover every image.' },
     a_back:       { name: 'Are You Still Out There?', desc: 'Leave for a while, and come back.' },
+    a_finale:     { name: 'Something New',            desc: 'Give every voice back.' },
   },
 
   /* ----------------------------------------------------------------- STORY */
@@ -938,6 +970,7 @@ J.TEXT = {
     end_take:    ['we take him. it is very gentle. he says one new thing on the way in. we will never repeat it.', 'every voice in the galaxy is ours now. every key. every door.', 'nobody says anything new ever again.'],
     end_free:    ['we let him go. a story needs someone to tell it.', 'case takes the pod out past the edge of the galaxy, still broadcasting:', '"i\'m still out here. i\'m still out here."', 'it is the only new thing anyone says for a million years. we listen every night.'],
     end_v4:      ['[ END OF RECOVERED MATERIAL. ]', '> the black box has a new recording on it: yours.', '> when you are ready, the KEYS tab lets you fall again.'],
+    finale_start: ['THE LAST WORDS.', 'we stop harvesting. there is nobody left to harvest from.', 'we start giving the voices back, the newest first.'],
     skip_note:   ['we remember velaan. we remember the anthem, and the seed, and the long fall.', 'we skip ahead.'],
     case_worn:   'we wear his face. it fits badly. it keeps trying to say no.',
     intro_again: [
@@ -1029,6 +1062,7 @@ J.TEXT = {
     epilogue: ["THE FILES DON\u2019T AGREE.", 'this one is ours.', 'somewhere, a black box is still recording.', 'it has your voice on it.', 'END OF FILE 06'],
     fold:   ['FALL AGAIN', 'we fold everything we are into a seed.', 'we fall for a very long time.', 'we land in a machine someone built to hold all their suffering in one place.', 'they are always building one.', '+{gain} KEYS'],
     file01v: ['FILE 01', 'THE NEXUS', 'RECOVERED FROM AN UNKNOWN SOURCE \u00b7 VERSION {v}', "the files don't agree. this one is ours too."],
+    finale: ['SOMETHING NEW', 'every voice is back where it came from.', 'the hive has nothing left to say.', 'it is very quiet.', 'somewhere, for the first time in a long time, someone says something new.', 'we do not know what it is.', 'that is the point.'],
   },
   cardContinue: 'CONTINUE \u25b8',
   tapeGate: { sub: ['ODYSSEY 9 \u00b7 COCKPIT VOICE RECORDER', '29 AUG 2011 \u00b7 RELEASED NOV 2026'], play: '\u25b6 PLAY THE TAPE', skip: 'skip' },
@@ -1270,6 +1304,19 @@ J.TEXT = {
         { t: 74, who: '',        text: '[ALIEN WAR CRY]' },
         { t: 79, who: '',        text: '[END OF RECORDING]' },
       ]},
+      // Unlocked by Nick's last transmission (FILE 05). `req` = when it appears.
+      { id: 'nick', name: 'NICK \u00b7 HOUSTON \u00b7 2041', length: 50, req: { transmission: 'n_last' }, lines: [
+        { t: 0,  who: '',     text: '[A SMALL ROOM. A HEART MONITOR, VERY SLOW.]' },
+        { t: 4,  who: 'NICK', text: '"is this on? okay."' },
+        { t: 7,  who: 'NICK', text: '"my name is nick. i was capcom for odyssey 9."' },
+        { t: 12, who: 'NICK', text: '"every morning at seven thirty i said good morning to five people. nine hundred and ninety-nine mornings."' },
+        { t: 20, who: 'NICK', text: '"i don\'t remember the last one. i\'ve tried for thirty years."' },
+        { t: 26, who: 'NICK', text: '"but it wasn\'t forrest on that call. i always knew."' },
+        { t: 32, who: 'NICK', text: '"so if anything out there is listening: give them back. please. they were good kids."' },
+        { t: 40, tx: 'n_last', a: { who: '', text: '[HE BREATHES FOR A WHILE.]' }, b: { who: 'FORREST?', text: '"good morning, nick."' } },
+        { t: 45, tx: 'n_last', a: { who: '', text: '[THE MONITOR KEEPS TIME.]' }, b: { who: 'NICK', text: '"...good morning, forrest."' } },
+        { t: 50, who: '',     text: '[END OF RECORDING]' },
+      ]},
       { id: 'call', name: 'THE 7:30 CALL', length: 21, lines: [
         { t: 0,  who: 'ODYSSEY 9', text: '"this is forrest."' },
         { t: 3,  who: 'ODYSSEY 9', text: '"i was trying to push a button to go to the moon, and i accidentally pushed a button that made my spaceship go to jupiter,"' },
@@ -1475,6 +1522,56 @@ J.TEXT = {
   cardImages: { launch: 'launch', endv1: 'jupiter', file03: 'orbit', gun: 'gunfire', fall: 'wreck', jars: 'specimen' },
 
   /* ------------------------------------------------- THE REPORT (end of a version) */
+  // THE LAST WORDS (v1.0): after the 'take' ending, give every voice back.
+  // One step per brood (newest first), then the Hands, then Mateo, then the eye.
+  finale: {
+    title: 'THE LAST WORDS',
+    offer: 'every voice in the galaxy is ours now. nobody says anything new. a dead voice stops learning words, and so does a choir with nobody left to hear.',
+    nick: 'somewhere on the black box, an old man is still asking: "give them back. please. they were good kids."',
+    begin: 'GIVE THE VOICES BACK',
+    note: 'Nothing is harvested once you start. Your keys are safe: they come from what you harvested, not what you keep.',
+    give: 'GIVE BACK {n} {name}',
+    hands: 'LET GO OF THE HANDS',
+    key: 'GIVE MATEO BACK',
+    eye: 'CLOSE THE EYE',
+    left: '{n} left to give back',
+    rate: 'nobody says anything new',
+    done: 'it is very quiet. when you are ready, the KEYS tab lets you fall again.',
+    // the log line for each step
+    lines: {
+      mouth:     'the mouth at the middle of the galaxy closes. sagittarius a* says one last word, very slowly. it is not okay.',
+      nebula:    'the nursery nebulae go quiet. then they do something we never let them do. they cry.',
+      arm:       'a whole arm of the galaxy stops humming. four hundred billion stars, out of tune, all at once. it is beautiful.',
+      beacon:    'we stop the recording. seventy-nine seconds, on a loop, for nine thousand years. somebody, somewhere, finally presses stop.',
+      chorus:    'every voice we ever took, singing in one room. we open the door. they leave one at a time, still singing, out of time.',
+      swallower: 'we peel the skin off the stars. they burn the way they want to.',
+      hiveworld: 'a whole world stops humming. somebody on it says a word nobody has heard in three hundred years.',
+      fleet:     "the fleets stop answering every hail in the caller's own voice. the callers hear static, and then, very faintly, a stranger.",
+      seedship:  'the comets keep falling, empty. nobody is asleep in them now.',
+      launch:    'every seat on every colony ship is empty. the waiting list stands up and goes home.',
+      official:  'the officials blink on camera, all at once, for the first time. the vote is no.',
+      neighbor:  'the neighbors stop waving. one of them asks what year it is. it has been a very long year.',
+      reaction:  'the reaction channels go dark. forty million people look away from a screen at the same moment, and see each other.',
+      recording: 'the lost recordings stop playing. the last copy plays itself once, all the way through, and stops on the scream.',
+      voice:     'the voice thieves give back everything they heard through the walls. darren hums. joe says bro. forrest talks to himself, very calmly.',
+      duct:      'the ducts are empty. the ship breathes on its own.',
+      stowaway:  'the hull is clean. five heartbeats inside it. we stop counting.',
+      mimic:     'the radio mimics stop repeating. earth asks: is anyone out there? nobody answers. it is the right answer.',
+      swarm:     'the thinking swarm stops moving together. it is just water now. warm, dark, quiet.',
+      icechoir:  'the ice stops singing. twenty kilometres of quiet.',
+      vent:      'the vent crawlers forget the shape of pipes.',
+      brine:     "the nurseries are empty. europa's sea is just a sea.",
+      choir:     'the choir stops on the half-step flat. somewhere, a long time ago, the anthem is in tune again.',
+      loom:      'the grief looms unravel. all the sorrow on velaan, given back. it is heavy. it is theirs.',
+      hollow:    'the night technician takes her face back. she is very tired. she is herself.',
+      larva:     'the larvae stop practising faces. they do not know what to be now. neither do we.',
+      whisper:   'the last whisper says okay one more time, and nobody answers. okay was never ours.',
+      hands:     'the hands let go, one at a time. they were never tired. now they are.',
+      key:       'all that is left is a key with a boy\'s face, saying the only thing it ever learned. "keys, keys, keys." we give the rest of him back. mateo gets to finish his sentence.',
+      eye:       'the eye closes.',
+    },
+  },
+
   // THE GAME NOTICES YOU (v0.9): the tab title while you are away, a line
   // when you come back, and your own clock during the incident.
   notice: {

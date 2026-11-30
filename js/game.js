@@ -199,6 +199,8 @@ window.J = window.J || {};
     m.baseSps = sps;
     m.eps = m.unlocks.echoes ? eps : 0;
     m.gensTotal = total;
+    // THE LAST WORDS: nobody says anything new. Nothing is harvested any more.
+    if (s.finale && s.finale.on) { m.baseSps = 0; m.eps = 0; }
 
     const oldFile = J.mods ? J.mods.file : m.file;
     J.mods = m;
@@ -303,7 +305,7 @@ window.J = window.J || {};
   function touch() { G.rt.quiet = 0; }
 
   G.click = function () {
-    if (G.rt.asleep) return null;
+    if (G.rt.asleep || J.state.finale.on) return null;
     const s = J.state, m = J.mods, rt = G.rt, st = s.stats;
     const now = J.clock.now();
     touch();
@@ -452,6 +454,7 @@ window.J = window.J || {};
     return true;
   };
   function handTick(dt) {
+    if (J.state.finale.on) return;
     const rate = G.handRate();
     if (!(rate > 0)) return;
     const s = J.state, st = s.stats, rt = G.rt, m = J.mods;
@@ -512,7 +515,7 @@ window.J = window.J || {};
       }
       return;
     }
-    if (!J.clock.visible) return;      // only spawn while someone can see it
+    if (!J.clock.visible || s.finale.on) return;      // only spawn while someone can see it (and never at the very end)
     s.pale.timer -= dt;
     if (s.pale.timer <= 0) G.spawnPale();
   }
@@ -621,6 +624,7 @@ window.J = window.J || {};
 
   G.canAfford = function (cost) {
     const s = J.state;
+    if (s.finale && s.finale.on) return false;          // THE LAST WORDS: nothing more to buy
     return canPay(cost.souls || 0, s.souls) && canPay(cost.echoes || 0, s.echoes);
   };
   function pay(cost) {
@@ -885,6 +889,53 @@ window.J = window.J || {};
     J.emit('ending', choice);
     G.check();
     return true;
+  };
+
+  /* ===================================================================
+   *  THE LAST WORDS (after the 'take' ending) — give every voice back.
+   *  Income stops. Each step returns one brood (newest first), then the
+   *  Hands, then the Living Key (Mateo, last of all), then the eye closes.
+   *  Souls fall by the same number of orders of magnitude at every step,
+   *  and reach exactly nothing on the last one. Keys are worked out from
+   *  souls harvested, so giving them back costs no keys.
+   * =================================================================== */
+  G.finaleOpen = function () { return J.state.ending === 'take'; };
+
+  G.startFinale = function () {
+    const s = J.state;
+    if (!G.finaleOpen() || s.finale.on) return false;
+    const gens = G.gens.filter((g) => G.owned(g.id) > 0 && g.id !== 'key')
+      .sort((a, b) => (b.file - a.file) || (b.index - a.index)).map((g) => g.id);
+    const steps = gens.concat(s.hands > 0 ? ['hands'] : [], G.owned('key') > 0 ? ['key'] : [], ['eye']);
+    s.finale = { on: true, steps, done: 0, start: Math.max(10, s.souls), finished: false };
+    s.buffs = [];
+    if (G.rt.pale) { G.rt.pale = null; J.emit('pale-expire'); }
+    G.recalc();
+    G.story('finale_start');
+    J.emit('finale');
+    return true;
+  };
+
+  /** The next thing to give back ('eye' last), or null when it is over. */
+  G.finaleNext = function () {
+    const f = J.state.finale;
+    return f.on && !f.finished ? f.steps[f.done] : null;
+  };
+
+  G.finaleStep = function () {
+    const s = J.state, f = s.finale, id = G.finaleNext();
+    if (!id) return null;
+    if (id === 'hands') s.hands = 0;
+    else if (id !== 'eye') s.gens[id] = 0;
+    f.done++;
+    const left = f.steps.length - f.done;
+    s.souls = left > 0 ? Math.pow(f.start, left / f.steps.length) : 0;
+    G.recalc();
+    G.log('finale:' + id);
+    if (!left) { f.finished = true; G.card('finale'); }
+    J.emit('finale-step', id);
+    G.check();
+    return id;
   };
 
   /* ========================================== THE REPORT (end of a version)
@@ -1309,6 +1360,7 @@ window.J = window.J || {};
     bothEndings: () => !!(J.state.meta.endings.take && J.state.meta.endings.free),
     wearCase: () => J.state.forms.worn.includes('case'),
     allEvidence: () => (T.evidence || []).every((e) => G.met(e.unlock)),
+    finaleDone: () => !!J.state.finale.finished,
   };
 
   function statValue(name) {

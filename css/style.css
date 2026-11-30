@@ -341,8 +341,14 @@ button { font: inherit; color: inherit; }
   border-color: var(--text);
   background: var(--bg-3);
 }
-.buyable.can:hover { box-shadow: 0 0 0 1px var(--text), 0 0 18px rgba(236, 231, 218, 0.08); }
-.buyable:active { transform: translateY(1px); }
+/* Buttons you can feel: a lip underneath, and they sink when pressed. */
+.buyable, .btn { box-shadow: 0 3px 0 0 var(--line); transition: transform 0.06s ease-out, box-shadow 0.06s ease-out; }
+.buyable.can { box-shadow: 0 3px 0 0 var(--line-2); }
+.buyable.can:hover { box-shadow: 0 3px 0 0 var(--line-2), 0 0 0 1px var(--text), 0 0 18px rgba(236, 231, 218, 0.08); }
+.buyable:active, .btn:not(:disabled):active { transform: translateY(3px); box-shadow: 0 0 0 0 var(--line); }
+.tab:active, .seg button:active, .m-nav button:active { transform: translateY(1px); }
+.gen-owned.bump { animation: count-bump 0.28s ease-out; }
+@keyframes count-bump { 0% { transform: scale(1.35); color: var(--kies); } 100% { transform: scale(1); } }
 .price { font-weight: 700; white-space: nowrap; }
 .buyable .need { color: var(--faint); font-size: 0.78rem; white-space: nowrap; }
 .buyable.can .buy-tag { color: var(--bg); background: var(--text); padding: 0 5px; font-family: var(--font-head); font-size: 0.7rem; }
@@ -1243,6 +1249,23 @@ body.lattice-maxed #lattice-intro { display: none; }
   opacity: 0.16; transition: opacity 2.5s ease;
 }
 .quiet .boss-block { box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35); position: relative; z-index: 1; }
+
+/* ============================================================================
+ *  THE LAST WORDS (v1.0) — after the 'take' ending
+ * ========================================================================== */
+.finale-block .block-title { color: var(--pale); }
+.finale-text { font-size: 1.05rem; margin: 0 0 10px; }
+.finale-nick { color: var(--dim); font-style: italic; margin: 0 0 10px; }
+.finale-left { font-family: var(--font-head); font-size: 0.75rem; letter-spacing: 0.08em; color: var(--faint); margin: 0 0 10px; }
+.finale-btn { font-size: 0.95rem; padding: 12px 18px; border-color: var(--pale); color: var(--pale); }
+.finale-btn:disabled { opacity: 0.35; cursor: default; }
+/* Once it starts, the rest of the Hive goes away. */
+.finale #panel-hive > .block:not(.finale-block), .finale #panel-hive > .next-hint,
+.finale .col-left .meters, .finale .col-left .hands-block, .finale .col-left .buffs, .finale .ticker,
+.finale .per-click, .finale #echo-row, .finale #world-row, .finale .sps-split { display: none !important; }
+.eye.shut { cursor: default; }
+.finale .m-eye { display: none !important; }
+.log-head.lh-finale { color: var(--pale); }
 
 /* Touch screens: no keyboard hints. */
 @media (hover: none) and (pointer: coarse) {

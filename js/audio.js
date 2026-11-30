@@ -14,7 +14,8 @@
  *  J.audio.play('harvest')  — names: harvest, crit, buy, upgrade, project,
  *  research, achievement, paleSpawn, paleCatch, file, card, deny, tx, blip,
  *  conquest, phase, gun, fold, chant (the KIES chant), tapeStart, glitch,
- *  powerDown, alarm, shipChime, countdown, warcry, vents, reload, tapeStop
+ *  powerDown, alarm, shipChime, countdown, warcry, vents, reload, tapeStop,
+ *  release (THE LAST WORDS)
  *  J.audio.line(who, text) — the sound of one line of a recording: a radio
  *  "voice" (a murmur, never words), or the alarm, chant, gunfire... it describes
  *  J.audio.music.setFile(n) — the music follows the current FILE
@@ -297,6 +298,13 @@ window.J = window.J || {};
     tapeStop() {
       tone('sawtooth', 220, 0, 0.55, 0.14, { to: 28, lowpass: 1200 });
       noise(0, 0.5, 0.12, 'lowpass', 4000, 200);
+    },
+    // THE LAST WORDS: a voice let go — a soft falling note, and a breath out.
+    release() {
+      const f = rnd(520, 700);
+      tone('sine', f, 0, 1.6, 0.16, { to: f * 0.5, attack: 0.05 });
+      tone('triangle', f * 1.5, 0.05, 1.2, 0.05, { to: f * 0.75, attack: 0.08 });
+      noise(0.1, 1.1, 0.05, 'lowpass', 1800, 300);
     },
     // The tape starts: a mechanical clunk, then hiss.
     tapeStart() {

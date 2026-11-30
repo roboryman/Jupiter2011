@@ -82,7 +82,7 @@ window.J = window.J || {};
 J.CONFIG = {
 
   /* ---------------------------------------------------------------- VERSION */
-  version: '0.9.0',          // shown in Settings. Bump when you release.
+  version: '1.0.0',          // shown in Settings. Bump when you release.
 
   logMax: 50,                // entries kept in the on-screen log (everything is kept in the Archive)
 
@@ -135,6 +135,11 @@ J.CONFIG = {
     glitchMin: 18,             // seconds between flickers (random in range)
     glitchMax: 40,
     glitchMs: 160,             // how long one flicker lasts
+  },
+
+  // THE LAST WORDS (v1.0), after the 'take' ending.
+  finale: {
+    stepGap: 1.8,              // seconds before the next voice can be given back
   },
 
   /* -------------------------------------------------------------- HARVEST */
@@ -637,14 +642,22 @@ J.CONFIG = {
       choices: { a: [{ genMult: 'mimic', x: 1.5 }],   b: [{ echoMult: 1.25 }] } },
     { id: 't_pirate2', req: { endings: 'free', project: 'p_listen' },
       choices: { a: [{ echoMult: 1.25 }],             b: [{ genMult: 'mimic', x: 1.5 }] } },
+    // NICK, CAPCOM (v1.0): his thread runs through every FILE after the launch.
+    // Small bonuses on purpose: his thread is story, not a speed-up.
+    { id: 'n_echo',    req: { project: 'p_broadcast' },
+      choices: { a: [{ echoMult: 1.05 }],             b: [{ genMult: 'mimic', x: 1.1 }] } },
     { id: 't_capcom',  req: { project: 'p_mateo' },
       choices: { a: [{ genMult: 'voice', x: 1.5 }],   b: [{ echoMult: 1.25 }] } },
     { id: 't_hello',   req: { transmission: 't_capcom' },
       choices: { a: [{ genMult: 'voice', x: 2 }],     b: [{ genMult: 'duct', x: 2 }] } },
     { id: 't_pirate3', req: { endings: 'free', project: 'p_vents' },
       choices: { a: [{ genMult: 'voice', x: 1.5 }],   b: [{ stillMax: 0.15 }] } },
+    { id: 'n_offmic',  req: { project: 'p_730' },
+      choices: { a: [{ echoMult: 1.05 }],             b: [{ genMult: 'voice', x: 1.1 }] } },
     { id: 't_pirate4', req: { endings: 'free', project: 'p_upload' },
       choices: { a: [{ globalMult: 1.15 }],           b: [{ echoMult: 1.25 }] } },
+    { id: 'n_jars',    req: { project: 'p_recast' },
+      choices: { a: [{ globalMult: 1.05 }],           b: [{ echoMult: 1.05 }] } },
     { id: 't_comment', req: { gen: { reaction: 5 } },
       choices: { a: [{ genMult: 'reaction', x: 1.5 }], b: [{ echoMult: 1.25 }] } },
     { id: 't_case',    req: { project: 'p_trace' },
@@ -653,6 +666,8 @@ J.CONFIG = {
       choices: { a: [{ genMult: 'reaction', x: 1.5 }],  b: [{ echoMult: 1.25 }] } },
     { id: 't_nick',    req: { project: 'p_cell2' },
       choices: { a: [{ globalMult: 1.1 }],            b: [{ echoMult: 1.25 }] } },
+    { id: 'n_last',    req: { project: 'p_leave' },
+      choices: { a: [{ stillMax: 0.1 }],              b: [{ globalMult: 1.05 }] } },
     { id: 't_trisolaran', req: { project: 'p_follow' },
       choices: { a: [{ echoMult: 1.5 }],              b: [{ stillMax: 0.25 }] } },
     { id: 't_pirate5', req: { endings: 'free', project: 'p_follow' },
@@ -663,6 +678,8 @@ J.CONFIG = {
       choices: { a: [{ clickMult: 3 }, { hungerMax: 0.5 }], b: [{ stillMax: 0.5 }] } },
     { id: 't_hands',   req: { project: 'p_unreached' },
       choices: { a: [{ genMult: 'arm', x: 1.5 }],     b: [{ stillMax: 0.25 }] } },
+    { id: 'n_loop',    req: { project: 'p_unreached' },
+      choices: { a: [{ echoMult: 1.05 }],             b: [{ bossResolve: 0.95 }] } },
     { id: 't_home',    req: { project: 'p_home' },
       choices: { a: [{ globalMult: 1.25 }],           b: [{ echoMult: 1.5 }] } },
   ],
@@ -803,5 +820,7 @@ J.CONFIG = {
     { id: 'a_evidence',   when: { custom: 'allEvidence' }, file: 4 },
     // v0.9
     { id: 'a_back',       when: { stat: 'cameBack', gte: 1 }, secret: true },
+    // v1.0
+    { id: 'a_finale',     when: { custom: 'finaleDone' }, secret: true },
   ],
 };

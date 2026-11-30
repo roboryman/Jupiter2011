@@ -72,6 +72,7 @@ window.J = window.J || {};
     bindHands();
     bindSecrets();
     bindPhotosAndReports();
+    $('finale-btn').addEventListener('click', finalePress);
     $('btn-gear').addEventListener('click', () => {
       const onSettings = UI.activeTab === 'settings' && (UI.screen === 'hive' || !UI.isPhone());
       UI.goTab(onSettings ? 'hive' : 'settings');
@@ -113,6 +114,7 @@ window.J = window.J || {};
   /** Rebuild everything from scratch (after load, import or reset). */
   UI.fullRebuild = function () {
     UI.ready = false;
+    for (const id in ROLL) ROLL[id].v = null;        // numbers snap after a load
     genSig = upgSig = projSig = null; latticeBuilt = false; achBuilt = false; buffSig = null; // null = force a rebuild
     txShown = undefined; crewBuilt = false; conqSig = null; jobsBuilt = false; lidK = -1; hintAcc = 1e9;
     latticeCentred = false; mapSig = null; formsSig = null; archiveSig = -1;
@@ -152,6 +154,7 @@ window.J = window.J || {};
       x = c.x + (Math.random() - 0.5) * 60; y = c.y + (Math.random() - 0.5) * 40;
     }
     J.audio.play(r.crit ? 'crit' : 'harvest');
+    if (r.crit) UI.haptic(12);
     J.fx.burst(x, y, r.crit);
     J.fx.floater(x, y - 14, (r.crit ? 'CRITICAL +' : '+') + fmtR(r.value), r.crit ? 'crit' : 'normal');
     const eye = $('eye');
@@ -338,12 +341,25 @@ window.J = window.J || {};
   UI.buyGen = function (id, amount) {
     J.audio.unlock();
     const n = G.buyGen(id, amount || s().settings.buyAmount);
-    if (n > 0) J.audio.play('buy');
+    if (n > 0) {
+      J.audio.play('buy');
+      UI.haptic(6);
+      const row = genRows[id];
+      if (row && UI.animOn) { row.owned.classList.remove('bump'); void row.owned.offsetWidth; row.owned.classList.add('bump'); }
+    }
     else {
       J.audio.play('deny');
       if (genRows[id]) J.fx.shake(genRows[id].b);
     }
   };
+
+  /** A bought button goes off where you pressed it: a little burst, and a buzz on phones. */
+  function pressBurst(b, buzz) {
+    UI.haptic(buzz);
+    if (!UI.animOn) return;
+    const r = b.getBoundingClientRect();
+    if (r.width) J.fx.burst(r.left + r.width / 2, r.top + r.height / 2, false);
+  }
 
   /* =====================================================================
    *  UPGRADES
@@ -372,7 +388,7 @@ window.J = window.J || {};
         `<span class="upgrade-cost"><span class="price">${fmt(u.cost)} souls</span><span class="buy-tag">BUY</span><span class="need"></span></span>`;
       b.addEventListener('click', () => {
         J.audio.unlock();
-        if (G.buyUpgrade(u.id)) J.audio.play('upgrade');
+        if (G.buyUpgrade(u.id)) { J.audio.play('upgrade'); pressBurst(b, 8); }
         else { J.audio.play('deny'); J.fx.shake(b); }
       });
       if (UI.ready && UI.animOn && !before.has(u.id)) b.classList.add('bounce-in');
@@ -434,7 +450,7 @@ window.J = window.J || {};
         `<span class="project-cost">${costHtml(p.cost)}<span class="need"></span></span>`;
       b.addEventListener('click', () => {
         J.audio.unlock();
-        if (G.buyProject(p.id)) J.audio.play(p.id === 'p_mateo' ? 'chant' : 'project');   // Chase Mateo: the chant from the tape
+        if (G.buyProject(p.id)) { J.audio.play(p.id === 'p_mateo' ? 'chant' : 'project'); pressBurst(b, 16); }   // Chase Mateo: the chant from the tape
         else { J.audio.play('deny'); J.fx.shake(b); }
       });
       if (UI.ready && UI.animOn && !before.has(p.id)) b.classList.add('bounce-in');
@@ -815,6 +831,11 @@ window.J = window.J || {};
     $('report').hidden = true;
     if (REP.back && REP.back.focus && document.body.contains(REP.back)) REP.back.focus({ preventScroll: true });
   };
+  /** A tiny buzz on phones that support it (Android). Follows the Animations setting. */
+  UI.haptic = function (ms) {
+    if (UI.animOn && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* not allowed: fine */ } }
+  };
+
   /** Share a picture of this game (or of a finished version's report). */
   UI.share = function (info) {
     J.audio.unlock();
@@ -843,6 +864,31 @@ window.J = window.J || {};
   }
 
   /* =====================================================================
+   *  ROLLING NUMBERS — the big counters glide to their new value every frame
+   *  instead of jumping ten times a second. They ease in orders of magnitude,
+   *  so 1e12 -> 1e13 looks as smooth as 10 -> 100. Snap when Animations is off.
+   * =================================================================== */
+  const ROLL = {};
+  const ROLL_FMT = { sps: fmtR, 'm-sps': (v) => '+' + fmtR(v) + '/s' };
+  function rollTo(id, target) {
+    const r = ROLL[id] || (ROLL[id] = { v: null, t: 0 });
+    r.t = Number.isFinite(target) ? target : 0;
+  }
+  function rollFrame(dt) {
+    const speed = s().finale.on ? 3 : 14;                 // THE LAST WORDS: let each fall be seen
+    const k = 1 - Math.exp(-dt * speed);
+    for (const id in ROLL) {
+      const r = ROLL[id], t = r.t;
+      if (r.v === null || !UI.animOn || !Number.isFinite(r.v)) r.v = t;
+      else if (t <= 0) r.v = r.v < 0.5 ? 0 : r.v * (1 - k);
+      else if (r.v <= 0) r.v = t * k;
+      else r.v *= Math.exp(Math.log(t / r.v) * k);
+      if (Math.abs(r.v - t) <= Math.abs(t) * 1e-4) r.v = t;
+      setText($(id), (ROLL_FMT[id] || fmt)(r.v));
+    }
+  }
+
+  /* =====================================================================
    *  LEFT COLUMN, HEADER, BUFFS
    * =================================================================== */
   let buffSig = null;
@@ -850,12 +896,13 @@ window.J = window.J || {};
 
   function updateLeft() {
     const st = s(), md = m(), rt = G.rt;
-    setText($('souls'), fmt(st.souls));
+    rollTo('souls', st.souls);
     // per second = broods + Hands + your own clicking lately
-    const sB = G.sps(), sH = G.handSps(), sY = G.youSps(), sT = sB + sH + sY;
-    setText($('sps'), fmtR(sT));
-    setText($('m-souls'), fmt(st.souls));
-    setText($('m-sps'), '+' + fmtR(sT) + '/s');
+    const quiet = st.finale.on;                                       // THE LAST WORDS: nothing comes in
+    const sB = quiet ? 0 : G.sps(), sH = quiet ? 0 : G.handSps(), sY = quiet ? 0 : G.youSps(), sT = sB + sH + sY;
+    rollTo('sps', sT);
+    rollTo('m-souls', st.souls);
+    rollTo('m-sps', sT);
     const split = sT > 0 && (sH + sY) / sT > 0.01;
     show($('sps-split'), split);
     if (split) setText($('sps-split'), J.tpl(T.spsSplit, { b: fmtR(sB), h: fmtR(sH), y: fmtR(sY) }));
@@ -880,12 +927,16 @@ window.J = window.J || {};
     }
     // the lids flinch open for a moment on every harvest
     const flinch = performance.now() - (UI.lastHarvest || 0) < 350 ? 0.45 : 1;
-    updateEyeLids(stillOn ? rt.still * flinch : 0);
+    const fin = st.finale;
+    // THE LAST WORDS: the eye closes a little more with every voice given back
+    updateEyeLids(fin.on ? Math.min(1, fin.done / Math.max(1, fin.steps.length - 1)) : stillOn ? rt.still * flinch : 0);
+    toggle($('eye'), 'shut', fin.on);
+    setText($('sps-label'), fin.on ? T.finale.rate : 'per second');
 
     // echoes / worlds
     show($('echo-row'), !!md.unlocks.echoes);
     if (md.unlocks.echoes) {
-      setText($('echoes'), fmt(st.echoes));
+      rollTo('echoes', st.echoes);
       setText($('eps'), '+' + fmtR(G.eps()) + '/s');
     }
     show($('world-row'), md.worlds > 0);
@@ -999,6 +1050,52 @@ window.J = window.J || {};
       d += `M${f(x)} ${f(y)} L${f(x + nx * L)} ${f(y + ny * L)} `;
     });
     lidEls.lashes.setAttribute('d', d.trim());
+  }
+
+  /* =====================================================================
+   *  THE LAST WORDS — after the 'take' ending, one button gives every voice
+   *  back, a step at a time. The rest of the Hive goes away; the eye closes
+   *  as you go. Rules in game.js (G.startFinale / G.finaleStep).
+   * =================================================================== */
+  const FIN = { ready: 0 };
+  function finaleLabel(id) {
+    const F = T.finale;
+    if (id === 'hands') return F.hands;
+    if (id === 'key') return F.key;
+    if (id === 'eye') return F.eye;
+    const n = G.owned(id), t = T.generators[id];
+    return J.tpl(F.give, { n: fmt(n), name: (n === 1 ? t.name : t.plural).toUpperCase() });
+  }
+  function updateFinale() {
+    const st = s(), f = st.finale, F = T.finale;
+    const on = G.finaleOpen();
+    show($('finale-block'), on);
+    toggle(document.documentElement, 'finale', !!f.on);
+    if (!on) return;
+    setText($('finale-title'), F.title);
+    const next = G.finaleNext();
+    setText($('finale-text'), f.finished ? F.done : F.offer);
+    show($('finale-nick'), !f.on && st.transmissions.n_last !== undefined);
+    setText($('finale-nick'), F.nick);
+    setText($('finale-left'), f.on && !f.finished ? J.tpl(F.left, { n: f.steps.length - f.done }) : '');
+    setText($('finale-note'), f.on ? '' : F.note);
+    const btn = $('finale-btn');
+    show(btn, !f.finished);
+    if (!f.finished) {
+      setText(btn, f.on ? finaleLabel(next) : F.begin);
+      btn.disabled = performance.now() < FIN.ready;
+    }
+  }
+  function finalePress() {
+    J.audio.unlock();
+    const f = s().finale;
+    if (performance.now() < FIN.ready) return;
+    if (!f.on) { G.startFinale(); J.audio.play('fold'); FIN.ready = performance.now() + 1500; return; }
+    const id = G.finaleStep();
+    if (!id) return;
+    J.audio.play(id === 'eye' ? 'fold' : 'release');
+    FIN.ready = performance.now() + C.finale.stepGap * 1000;   // let each line land before the next
+    UI.haptic(14);
   }
 
   /* =====================================================================
@@ -1688,7 +1785,7 @@ window.J = window.J || {};
    *  ending), and the ones from earlier versions of the story. */
   function bbTrackList() {
     const st = s(), R = T.recording;
-    const list = T.blackbox.tracks.slice();
+    const list = T.blackbox.tracks.filter((tr) => !tr.req || G.met(tr.req));
     if (st.ending) {
       const r = G.compileRecording();
       list.push({ id: 'mine', name: J.tpl(R.name, { v: st.meta.cycle }), length: r.length, lines: r.lines });
@@ -2156,6 +2253,7 @@ window.J = window.J || {};
     updateFeatures();
     updateReveals();
     updateInfection();
+    updateFinale();
     updateTransmission();
     updateVoyage();
     updateCrew();
@@ -2222,6 +2320,14 @@ window.J = window.J || {};
     G.bump('cameBack');
   }
 
+  /** The log heading for one step of THE LAST WORDS. */
+  function finaleHead(id) {
+    if (id === 'hands') return T.hands.title || 'HANDS';
+    if (id === 'key') return 'MATEO';
+    if (id === 'eye') return T.finale.eye;
+    return T.generators[id] ? T.generators[id].plural.toUpperCase() : id;
+  }
+
   /** 400 seconds -> "7 minutes" (words in content.js). */
   function awayWords(sec) {
     const U = T.notice.units;
@@ -2273,6 +2379,10 @@ window.J = window.J || {};
     if (k.startsWith('res:')) {
       const id = k.slice(4), t = T.research[id] || {};
       return { head: { cls: 'lh-res', text: '◇ LATTICE · ' + (t.name || id) }, sub: G.res[id] ? G.describe(G.res[id].effects, t.effect) : '' };
+    }
+    if (k.startsWith('finale:')) {
+      const id = k.slice(7);
+      return { head: { cls: 'lh-finale', text: '\u25cb ' + finaleHead(id) }, lines: [T.finale.lines[id] || ''] };
     }
     if (k.startsWith('away:')) {
       const [, kind, secs] = k.split(':');
@@ -2379,6 +2489,7 @@ window.J = window.J || {};
   let typeCarry = 0;
   const caret = el('span', 'caret');
   UI.frame = function (dt) {
+    rollFrame(dt);
     bbFrame(dt);
     sleepFrame(dt);
     infectFrame(dt);

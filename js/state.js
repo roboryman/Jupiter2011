@@ -43,6 +43,8 @@ J.newState = function () {
     // THE LAST SHIP (FILE 06, v0.4). phase -1 = not started.
     boss: { phase: -1, dmg: 0, seen: null, wornTime: {}, done: false, mids: {} },
     ending: '',              // '' until chosen, then 'take' or 'free' (v0.4)
+    // THE LAST WORDS, after 'take' (v1.0): giving every voice back, one brood at a time
+    finale: { on: false, steps: [], done: 0, start: 0, finished: false },
 
     // ---- remembered reveals (so things don't pop in and out)
     seen: {},                // { id: true } for broods/upgrades/projects already shown

@@ -60,7 +60,7 @@
         <div class="souls-block">
           <div class="label">SOULS</div>
           <div class="souls-big" id="souls">0</div>
-          <div class="souls-rate"><span id="sps">0</span> <span class="dim">per second</span></div>
+          <div class="souls-rate"><span id="sps">0</span> <span class="dim" id="sps-label">per second</span></div>
           <div class="sps-split dim" id="sps-split" hidden></div>
         </div>
 
@@ -163,6 +163,15 @@
             <h2 class="block-title" id="ending-title">THE LAST VOICE</h2>
             <p class="ending-text" id="ending-text"></p>
             <div class="ending-choices" id="ending-choices"></div>
+          </section>
+          <!-- after the 'take' ending: give every voice back (v1.0) -->
+          <section class="block finale-block" id="finale-block" hidden aria-labelledby="finale-title">
+            <h2 class="block-title" id="finale-title">THE LAST WORDS</h2>
+            <p class="finale-text" id="finale-text"></p>
+            <p class="finale-nick" id="finale-nick" hidden></p>
+            <p class="finale-left" id="finale-left" aria-live="polite"></p>
+            <button type="button" class="btn finale-btn" id="finale-btn"></button>
+            <p class="setting-help" id="finale-note"></p>
           </section>
           <!-- FILE 02: Odyssey 9 on its way -->
           <section class="block voyage-block" id="voyage-block" hidden>

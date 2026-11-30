@@ -5,7 +5,7 @@
 An incremental game about the 2011 Jupiter Incident, played from the side of the Kies.
 A fan-made parody of the internet story.
 
-**Version 0.9.0**
+**Version 1.0.0**
 ---
 
 ## How to play
